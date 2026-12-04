@@ -13,7 +13,7 @@ VOICE: quiet, cinematic, like a crew member's log; few words, lots of black.
 IDEA: ISS placards and stencilled labels, applied to a CV; the station is the CV.
 PICTURE: the Blender render itself, full screen, scrubbed frame by frame by scroll; the view pans a little with the pointer.
 COLOUR and TYPE: space black, module panel blue #a9c4d3, one signal green #8fdcb4; Barlow Condensed placards + IBM Plex Sans.
-LAYOUT: one sticky full-bleed stage, captions at three stops, a day/night switch on the stage, then credits.
+LAYOUT: one sticky full-bleed stage, captions at three stops, a view picker on the stage (live by default), then credits.
 */
 :root{color-scheme:dark;--bg:#05070b;--ink:#e9eef2;--dim:#9aa7b1;--panel:#a9c4d3;--sig:#8fdcb4;--card:rgba(8,12,18,.62)}
 *{box-sizing:border-box;min-width:0}
@@ -80,13 +80,20 @@ h1,h2,.placard{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-wei
   opacity:0;transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
 .pick.on{opacity:1;transform:translate(-50%,0)}
 
-/* ---------- day / night switch on the stage ---------- */
-.dn{position:absolute;top:16px;right:16px;z-index:4;display:inline-flex;border:1px solid rgba(169,196,211,.3);border-radius:999px;padding:4px;
+/* ---------- view picker + live readout on the stage ---------- */
+.pk{position:absolute;top:16px;right:16px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pk label{position:relative;display:inline-flex;align-items:center;border:1px solid rgba(169,196,211,.3);border-radius:999px;
   background:rgba(8,12,18,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.dn button{font:500 14px "IBM Plex Sans",sans-serif;color:var(--dim);background:none;border:0;border-radius:999px;min-height:40px;padding:0 16px;cursor:pointer}
-.dn button[aria-pressed=true]{background:var(--panel);color:#0b1520}
-.dn button:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
-.dn small{display:block;font-size:11px;opacity:.75}
+.pk label::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--dim);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.pk select{appearance:none;-webkit-appearance:none;font:500 14px "IBM Plex Sans",sans-serif;color:var(--ink);background:none;border:0;border-radius:999px;
+  min-height:42px;padding:0 40px 0 16px;cursor:pointer;max-width:min(300px,70vw)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pk select:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.pk option,.pk optgroup{background:#0b1118;color:var(--ink)}
+.live{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;text-align:right;line-height:1.4;padding:0 6px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.live b{font-weight:500;color:var(--sig)}
+.live .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sig);margin-right:6px;vertical-align:1px;animation:blink 2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
 
 .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;font-size:13px;color:var(--dim);
   display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .4s}
@@ -125,9 +132,9 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
   .c-mod{left:20px;right:20px;top:auto;bottom:10vh;transform:translateY(14px);max-width:none}
   .c-mod.on{transform:none}
   .c-mod .row{gap:14px}.cert{width:64px}
-  .dn button{padding:0 12px}
+  .live{display:none}
 }
-@media(prefers-reduced-motion:reduce){.cap{transition:none}.hint i,.hot::after,.glint::before,.glint::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.cap{transition:none}.live .dot,.hint i,.hot::after,.glint::before,.glint::after{animation:none}}
 </style>
 </head>
 <body>
@@ -142,9 +149,9 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
     </div>
     <div class="progress" id="bar"></div>
 
-    <div class="dn" role="group" aria-label="Time of day outside">
-      <button type="button" id="bDay" aria-pressed="true">Day</button>
-      <button type="button" id="bNight" aria-pressed="false">Night</button>
+    <div class="pk">
+      <label><span class="sr">View outside</span><select id="pass" aria-label="View outside the window"></select></label>
+      <div class="live" id="live" aria-live="off"></div>
     </div>
 
     <div class="cap c-intro" id="c0">
@@ -173,8 +180,8 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
 
     <div class="cap c-earth" id="c2">
       <span class="placard">Cupola · looking out to the side</span>
-      <h2 id="earthTitle">Below: western India and the Arabian Sea</h2>
-      <p id="earthText">3 December 2026, 03:20 UTC. Heading east toward East Asia at 7.66 km/s, so the ground slides past to the left. Position and sunlight are real for that minute.</p>
+      <h2 id="earthTitle">Below: the view from the station's orbit</h2>
+      <p id="earthText"></p>
     </div>
 
     <div class="hint" id="hint"><span>Scroll to board</span><i></i></div>
@@ -200,9 +207,9 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
       <div>Module 01 is live. The next ones are under construction.</div>
     </div>
     <div>
-      Rendered in Blender Cycles at 1080p, day and night passes composited from one render.<br>
-      Earth imagery: NASA Blue Marble, Black Marble and VIIRS.<br>
-      Orbit: SGP4 from a real ISS TLE; orbit drawn at twice the real altitude.
+      Rendered in Blender Cycles at 1080p: one cabin render, eleven Earth passes laid underneath.<br>
+      Earth imagery: NASA Blue Marble, Black Marble and VIIRS (NOAA-20/21, Nov–Dec 2026).<br>
+      Orbit: SGP4 from a real ISS TLE for the passes; a fixed J2 orbit for the live position. Drawn at twice the real altitude.
     </div>
   </div>
 </footer>
@@ -212,41 +219,103 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
 {
   // ---------------- settings ----------------
   const N = 120;
-  const SRC = window.FRAMES || {
-    day: i => `frames/day/${String(i + 1).padStart(4, '0')}.webp`,
-    night: i => `frames/night/${String(i + 1).padStart(4, '0')}.webp`
-  };
+  // the station cabin is one render with see-through windows; each Earth pass is rendered separately and drawn underneath
+  const RES = Math.max(screen.width, screen.height) * Math.min(devicePixelRatio || 1, 2) > 1500 ? '1080' : '720';
+  const EXT = '.bin';                                          // frame bundles: .bin here; the Claude artifact copy uses .json
+  const SRC = { cabin: k => `frames/${RES}/cabin_${k}`, earth: id => `frames/${RES}/earth/${id}` };   // + .a.bin / .b.bin
+  const PASSES = [{"id":"india_day","label":"Western India & the Arabian Sea","kind":"day","utc":"2026-12-03T03:20:00Z","sub":[17.6,76.54]},{"id":"sahara","label":"The Sahara & the Nile","kind":"day","utc":"2026-11-30T07:14:40Z","sub":[19.24,36.23]},{"id":"japan","label":"Southern Japan","kind":"day","utc":"2026-11-30T01:06:20Z","sub":[28.12,138.83]},{"id":"australia","label":"Northern Australia","kind":"day","utc":"2026-11-30T20:56:00Z","sub":[-23.86,150.93]},{"id":"andes","label":"The Amazon & the Andes","kind":"day","utc":"2026-11-30T11:41:00Z","sub":[-17.58,-62.05]},{"id":"mediterranean","label":"Sicily & the Mediterranean","kind":"day","utc":"2026-11-30T08:52:00Z","sub":[31.79,24.85]},{"id":"hawaii","label":"The Pacific around Hawaii","kind":"day","utc":"2026-12-01T18:49:20Z","sub":[15.84,-149.31]},{"id":"americas_night","label":"The Americas at night","kind":"night","utc":"2026-12-04T00:14:00Z","sub":[-19.01,-60.85]},{"id":"europe_night","label":"France & Europe at night","kind":"night","utc":"2026-12-01T17:44:00Z","sub":[38.52,-4.8]},{"id":"eastasia_night","label":"Eastern China at night","kind":"night","utc":"2026-12-02T10:49:40Z","sub":[27.66,109.12]},{"id":"india_night","label":"Central India at night","kind":"night","utc":"2026-12-02T13:59:00Z","sub":[17.3,71.26]}];      // rendered passes: id, label, kind, utc, sub [lat, lon] = the station's ground point at that minute
   // scroll progress -> frame, with a dwell at each stop: [p0, p1, f0, f1]
   const SEG = [[0, .07, 0, 0], [.07, .43, 0, 59], [.43, .57, 59, 59], [.57, .93, 59, 119], [.93, 1.0001, 119, 119]];
   const CAPS = [['c0', 0, .1], ['c1', .405, .595], ['c2', .905, 1.01]];
   // laptop screen corners per frame (render space 0..1, image TL TR BR BL) + unoccluded test points (of 5) + facing
-  const LAP = [[0.6058,0.4846,0.6548,0.4823,0.6555,0.5329,0.6053,0.5338,4,0.926],[0.6058,0.4846,0.6549,0.4823,0.6556,0.5329,0.6054,0.5338,4,0.926],[0.606,0.4845,0.6552,0.4822,0.6558,0.5328,0.6056,0.5338,4,0.926],[0.6062,0.4843,0.6555,0.482,0.6562,0.5328,0.6058,0.5338,4,0.926],[0.6066,0.4842,0.6561,0.4817,0.6568,0.5327,0.6062,0.5337,4,0.926],[0.6071,0.4839,0.6567,0.4814,0.6575,0.5326,0.6067,0.5337,4,0.925],[0.6076,0.4836,0.6576,0.481,0.6583,0.5325,0.6072,0.5337,4,0.925],[0.6083,0.4833,0.6585,0.4805,0.6593,0.5323,0.6079,0.5337,4,0.925],[0.609,0.4829,0.6596,0.48,0.6605,0.5321,0.6087,0.5336,5,0.925],[0.6099,0.4825,0.6609,0.4794,0.6618,0.5319,0.6096,0.5336,5,0.925],[0.6108,0.482,0.6622,0.4787,0.6632,0.5317,0.6106,0.5335,5,0.925],[0.6119,0.4815,0.6638,0.4779,0.6648,0.5314,0.6117,0.5334,5,0.925],[0.613,0.4809,0.6654,0.477,0.6665,0.531,0.6129,0.5333,5,0.925],[0.6143,0.4802,0.6672,0.4761,0.6684,0.5306,0.6142,0.5331,5,0.925],[0.6156,0.4795,0.6692,0.4751,0.6704,0.5302,0.6156,0.533,5,0.925],[0.6171,0.4787,0.6713,0.4739,0.6726,0.5297,0.6172,0.5328,5,0.925],[0.6187,0.4778,0.6735,0.4727,0.675,0.5291,0.6188,0.5326,5,0.925],[0.6204,0.4768,0.676,0.4713,0.6775,0.5285,0.6206,0.5323,5,0.925],[0.6223,0.4758,0.6785,0.4698,0.6802,0.5278,0.6226,0.532,5,0.924],[0.6242,0.4747,0.6813,0.4683,0.6831,0.5269,0.6246,0.5316,5,0.924],[0.6263,0.4735,0.6842,0.4665,0.6862,0.526,0.6268,0.5311,5,0.924],[0.6286,0.4722,0.6873,0.4646,0.6894,0.525,0.6292,0.5306,5,0.924],[0.631,0.4708,0.6906,0.4626,0.6929,0.5238,0.6318,0.53,5,0.924],[0.6336,0.4692,0.694,0.4604,0.6965,0.5226,0.6345,0.5293,5,0.924],[0.6363,0.4676,0.6977,0.458,0.7004,0.5211,0.6374,0.5286,5,0.924],[0.6392,0.4658,0.7016,0.4554,0.7045,0.5195,0.6405,0.5277,5,0.923],[0.6423,0.4638,0.7057,0.4526,0.7089,0.5177,0.6437,0.5266,5,0.923],[0.6456,0.4617,0.71,0.4496,0.7135,0.5157,0.6472,0.5255,5,0.923],[0.6491,0.4594,0.7146,0.4463,0.7183,0.5135,0.651,0.5241,5,0.923],[0.6528,0.4569,0.7194,0.4427,0.7234,0.511,0.6549,0.5226,5,0.923],[0.6567,0.4541,0.7245,0.4389,0.7288,0.5082,0.6591,0.5209,5,0.922],[0.6609,0.4512,0.7298,0.4347,0.7345,0.5052,0.6636,0.519,5,0.922],[0.6653,0.448,0.7354,0.4301,0.7405,0.5018,0.6683,0.5168,5,0.922],[0.67,0.4445,0.7413,0.4252,0.7468,0.4981,0.6733,0.5144,5,0.922],[0.675,0.4406,0.7475,0.4199,0.7534,0.4939,0.6786,0.5117,5,0.921],[0.6802,0.4365,0.754,0.4142,0.7603,0.4894,0.6842,0.5086,5,0.921],[0.6856,0.432,0.7608,0.4079,0.7676,0.4844,0.6901,0.5052,5,0.921],[0.6914,0.4271,0.7679,0.4012,0.7752,0.4789,0.6963,0.5014,5,0.921],[0.6974,0.4218,0.7752,0.394,0.7831,0.4729,0.7028,0.4972,5,0.921],[0.7037,0.4161,0.7829,0.3862,0.7914,0.4663,0.7096,0.4926,5,0.92],[0.7103,0.4099,0.7908,0.3778,0.8,0.4592,0.7166,0.4875,5,0.92],[0.717,0.4032,0.799,0.3688,0.8088,0.4514,0.724,0.4819,5,0.92],[0.7241,0.3961,0.8075,0.3592,0.8179,0.4431,0.7316,0.4759,5,0.919],[0.7313,0.3885,0.8161,0.3491,0.8273,0.4341,0.7394,0.4693,5,0.919],[0.7386,0.3804,0.8249,0.3383,0.8369,0.4246,0.7474,0.4623,5,0.919],[0.7461,0.3719,0.8338,0.327,0.8466,0.4145,0.7555,0.4548,5,0.919],[0.7537,0.3629,0.8428,0.3152,0.8564,0.4038,0.7637,0.4468,5,0.918],[0.7612,0.3536,0.8518,0.303,0.8662,0.3928,0.7719,0.4385,5,0.918],[0.7687,0.3441,0.8607,0.2905,0.8759,0.3814,0.7801,0.4299,5,0.918],[0.776,0.3344,0.8694,0.2779,0.8854,0.3697,0.7881,0.4211,5,0.918],[0.7831,0.3247,0.8778,0.2652,0.8946,0.3581,0.7959,0.4122,5,0.918],[0.7899,0.3152,0.8858,0.2528,0.9034,0.3466,0.8033,0.4034,5,0.917],[0.7962,0.3059,0.8933,0.2408,0.9116,0.3354,0.8102,0.3949,5,0.917],[0.802,0.2973,0.9002,0.2296,0.9192,0.325,0.8166,0.3868,5,0.917],[0.8072,0.2893,0.9063,0.2194,0.9259,0.3154,0.8222,0.3795,5,0.917],[0.8116,0.2824,0.9116,0.2104,0.9317,0.307,0.8271,0.373,5,0.917],[0.8152,0.2767,0.9158,0.203,0.9364,0.3001,0.831,0.3677,5,0.917],[0.8178,0.2724,0.919,0.1975,0.9399,0.2949,0.8339,0.3637,5,0.917],[0.8194,0.2698,0.9209,0.1941,0.942,0.2917,0.8357,0.3612,5,0.917],[0.82,0.2689,0.9216,0.1929,0.9428,0.2905,0.8363,0.3603,5,0.917],[0.818,0.2732,0.9194,0.1982,0.9403,0.2958,0.8341,0.3646,5,0.917],[0.8122,0.2853,0.9131,0.213,0.9335,0.3106,0.8278,0.3768,5,0.918],[0.8034,0.3034,0.9036,0.2351,0.923,0.3327,0.8182,0.395,5,0.919],[0.7923,0.3255,0.8918,0.2621,0.91,0.3598,0.8061,0.4173,5,0.921],[0.7799,0.3497,0.8786,0.2917,0.8956,0.3895,0.7925,0.4417,5,0.923],[0.7668,0.3746,0.865,0.3221,0.8806,0.4202,0.7783,0.467,5,0.926],[0.7539,0.3993,0.8515,0.3522,0.8658,0.4507,0.7642,0.4921,5,0.929],[0.7416,0.4233,0.8388,0.3814,0.8519,0.4804,0.7508,0.5167,5,0.933],[0.7302,0.4465,0.8273,0.4095,0.8392,0.5091,0.7384,0.5406,5,0.937],[0.72,0.469,0.8171,0.4366,0.828,0.5371,0.7272,0.564,5,0.941],[0.7111,0.491,0.8083,0.463,0.8183,0.5643,0.7175,0.587,5,0.946],[0.7036,0.5129,0.8011,0.4888,0.8103,0.5913,0.7091,0.61,5,0.951],[0.6974,0.5348,0.7953,0.5144,0.8038,0.6181,0.7022,0.6331,5,0.956],[0.6924,0.5569,0.791,0.5399,0.7989,0.6451,0.6967,0.6566,5,0.962],[0.6887,0.5793,0.7881,0.5656,0.7955,0.6724,0.6925,0.6806,4,0.967],[0.6862,0.6022,0.7866,0.5915,0.7935,0.7002,0.6895,0.7052,3,0.972],[0.6848,0.6256,0.7864,0.6177,0.793,0.7284,0.6877,0.7305,3,0.977],[0.6844,0.6493,0.7875,0.6442,0.7939,0.7572,0.6871,0.7565,3,0.981],[0.6852,0.6734,0.7899,0.6708,0.7963,0.7866,0.6876,0.7831,3,0.985],[0.687,0.6978,0.7938,0.6976,0.8002,0.8165,0.6893,0.8103,3,0.988],[0.6899,0.7222,0.7993,0.7244,0.8058,0.8469,0.6921,0.838,3,0.991],[0.6941,0.7465,0.8065,0.751,0.8133,0.8778,0.6963,0.8662,3,0.993],[0.6995,0.7706,0.8158,0.7774,0.8231,0.9092,0.7019,0.8948,3,0.994],[0.7067,0.7947,0.8278,0.8038,0.8358,0.9419,0.7094,0.9246,4,0.995],[0.7162,0.8201,0.8435,0.8317,0.8525,0.9777,0.7193,0.957,4,0.994],[0.7283,0.847,0.8634,0.8615,0.8739,1.0174,0.732,0.9927,4,0.993],[0.7434,0.8759,0.8881,0.8937,0.9007,1.062,0.748,1.0323,4,0.99],[0.7619,0.9071,0.9187,0.9288,0.9342,1.1124,0.7679,1.0768,5,0.984],[0.7846,0.941,0.9563,0.9675,0.9756,1.1702,0.7924,1.1269,5,0.977],[0.812,0.978,1.0022,1.0104,1.0271,1.2369,0.8225,1.1839,5,0.966],[0.8452,1.0186,1.0584,1.0584,1.0909,1.3148,0.8593,1.249,5,0.951],[0.885,1.0629,1.127,1.1121,1.1704,1.4062,0.9043,1.3237,5,0.933],[0.9327,1.1112,1.2105,1.1722,1.2696,1.5144,0.9591,1.4093,5,0.909],[0.9892,1.163,1.3117,1.2392,1.3933,1.6426,1.0257,1.5069,5,0.882],[1.055,1.2174,1.4332,1.3126,1.5472,1.7937,1.1055,1.617,5,0.851],[1.1299,1.2723,1.5759,1.3908,1.7363,1.9698,1.1994,1.7383,5,0.817],[1.2117,1.3242,1.7377,1.4699,1.9625,2.1685,1.306,1.8662,5,0.783],[1.3,1.3674,1.9203,1.5431,2.2349,2.388,1.4266,1.9955,5,0.749],[1.3953,1.3984,2.1273,1.6066,2.5689,2.6318,1.5636,2.1238,5,0.716],[1.4971,1.4149,2.3611,1.6563,2.9831,2.9048,1.7191,2.2485,5,0.684],[1.6049,1.4146,2.6241,1.6886,3.505,3.2151,1.8952,2.3671,5,0.653],[1.7181,1.3963,2.9193,1.6998,4.1771,3.5767,2.0947,2.4778,5,0.622],[1.8366,1.3591,3.2513,1.6866,5.0705,4.015,2.3215,2.5791,5,0.592],[1.9604,1.3033,3.6263,1.6463,6.3141,4.5786,2.5812,2.6712,5,0.562],[2.0901,1.2295,4.0542,1.5765,8.1687,5.369,2.8824,2.7554,5,0.532],[2.227,1.1391,4.5499,1.4751,11.2528,6.63,3.2378,2.8351,5,0.502],[2.373,1.0334,5.136,1.3391,17.4626,9.1118,3.6674,2.916,5,0.473],[2.5306,0.9137,5.8473,1.1638,36.7519,16.7525,4.202,3.0067,5,0.444],[2.703,0.7811,6.7372,0.9407,-620.4124,-243.193,4.8915,3.12,5,0.415],[2.8934,0.6363,7.8907,0.655,-34.0172,-11.2551,5.8199,3.276,5,0.387],[3.1055,0.4795,9.4482,0.2798,-17.79,-4.8571,7.1383,3.5084,5,0.361],[3.3421,0.3112,11.6564,-0.2345,-12.198,-2.6713,9.1453,3.881,5,0.336],[3.6047,0.132,14.9848,-0.9853,-9.3907,-1.5898,12.5191,4.5354,5,0.312],[3.8921,-0.0563,20.4357,-2.1832,-7.7286,-0.962,19.1793,5.8686,5,0.291],[4.1981,-0.2497,30.5435,-4.3643,-6.6567,-0.5664,37.412,9.5872,5,0.272],[4.5099,-0.4408,53.8566,-9.34,-5.936,-0.3068,229.6142,49.1163,5,0.256],[4.8059,-0.6179,145.6989,-28.8402,-5.4489,-0.1353,-70.331,-12.6411,5,0.243],[5.056,-0.7649,-517.3749,111.7365,-5.1323,-0.0261,-35.4171,-5.4728,5,0.234],[5.2262,-0.8638,-134.6537,30.5737,-4.9525,0.035,-27.0172,-3.7547,5,0.228],[5.2872,-0.899,-107.4384,24.799,-4.8939,0.0548,-24.9853,-3.3402,5,0.226]];
+  const LAP = [[0.6058, 0.4846, 0.6548, 0.4823, 0.6555, 0.5329, 0.6053, 0.5338, 4, 0.926], [0.6058, 0.4846, 0.6549, 0.4823, 0.6556, 0.5329, 0.6054, 0.5338, 4, 0.926], [0.606, 0.4845, 0.6552, 0.4822, 0.6558, 0.5328, 0.6056, 0.5338, 4, 0.926], [0.6062, 0.4843, 0.6555, 0.482, 0.6562, 0.5328, 0.6058, 0.5338, 4, 0.926], [0.6066, 0.4842, 0.6561, 0.4817, 0.6568, 0.5327, 0.6062, 0.5337, 4, 0.926], [0.6071, 0.4839, 0.6567, 0.4814, 0.6575, 0.5326, 0.6067, 0.5337, 4, 0.925], [0.6076, 0.4836, 0.6576, 0.481, 0.6583, 0.5325, 0.6072, 0.5337, 4, 0.925], [0.6083, 0.4833, 0.6585, 0.4805, 0.6593, 0.5323, 0.6079, 0.5337, 4, 0.925], [0.609, 0.4829, 0.6596, 0.48, 0.6605, 0.5321, 0.6087, 0.5336, 5, 0.925], [0.6099, 0.4825, 0.6609, 0.4794, 0.6618, 0.5319, 0.6096, 0.5336, 5, 0.925], [0.6108, 0.482, 0.6622, 0.4787, 0.6632, 0.5317, 0.6106, 0.5335, 5, 0.925], [0.6119, 0.4815, 0.6638, 0.4779, 0.6648, 0.5314, 0.6117, 0.5334, 5, 0.925], [0.613, 0.4809, 0.6654, 0.477, 0.6665, 0.531, 0.6129, 0.5333, 5, 0.925], [0.6143, 0.4802, 0.6672, 0.4761, 0.6684, 0.5306, 0.6142, 0.5331, 5, 0.925], [0.6156, 0.4795, 0.6692, 0.4751, 0.6704, 0.5302, 0.6156, 0.533, 5, 0.925], [0.6171, 0.4787, 0.6713, 0.4739, 0.6726, 0.5297, 0.6172, 0.5328, 5, 0.925], [0.6187, 0.4778, 0.6735, 0.4727, 0.675, 0.5291, 0.6188, 0.5326, 5, 0.925], [0.6204, 0.4768, 0.676, 0.4713, 0.6775, 0.5285, 0.6206, 0.5323, 5, 0.925], [0.6223, 0.4758, 0.6785, 0.4698, 0.6802, 0.5278, 0.6226, 0.532, 5, 0.924], [0.6242, 0.4747, 0.6813, 0.4683, 0.6831, 0.5269, 0.6246, 0.5316, 5, 0.924], [0.6263, 0.4735, 0.6842, 0.4665, 0.6862, 0.526, 0.6268, 0.5311, 5, 0.924], [0.6286, 0.4722, 0.6873, 0.4646, 0.6894, 0.525, 0.6292, 0.5306, 5, 0.924], [0.631, 0.4708, 0.6906, 0.4626, 0.6929, 0.5238, 0.6318, 0.53, 5, 0.924], [0.6336, 0.4692, 0.694, 0.4604, 0.6965, 0.5226, 0.6345, 0.5293, 5, 0.924], [0.6363, 0.4676, 0.6977, 0.458, 0.7004, 0.5211, 0.6374, 0.5286, 5, 0.924], [0.6392, 0.4658, 0.7016, 0.4554, 0.7045, 0.5195, 0.6405, 0.5277, 5, 0.923], [0.6423, 0.4638, 0.7057, 0.4526, 0.7089, 0.5177, 0.6437, 0.5266, 5, 0.923], [0.6456, 0.4617, 0.71, 0.4496, 0.7135, 0.5157, 0.6472, 0.5255, 5, 0.923], [0.6491, 0.4594, 0.7146, 0.4463, 0.7183, 0.5135, 0.651, 0.5241, 5, 0.923], [0.6528, 0.4569, 0.7194, 0.4427, 0.7234, 0.511, 0.6549, 0.5226, 5, 0.923], [0.6567, 0.4541, 0.7245, 0.4389, 0.7288, 0.5082, 0.6591, 0.5209, 5, 0.922], [0.6609, 0.4512, 0.7298, 0.4347, 0.7345, 0.5052, 0.6636, 0.519, 5, 0.922], [0.6653, 0.448, 0.7354, 0.4301, 0.7405, 0.5018, 0.6683, 0.5168, 5, 0.922], [0.67, 0.4445, 0.7413, 0.4252, 0.7468, 0.4981, 0.6733, 0.5144, 5, 0.922], [0.675, 0.4406, 0.7475, 0.4199, 0.7534, 0.4939, 0.6786, 0.5117, 5, 0.921], [0.6802, 0.4365, 0.754, 0.4142, 0.7603, 0.4894, 0.6842, 0.5086, 5, 0.921], [0.6856, 0.432, 0.7608, 0.4079, 0.7676, 0.4844, 0.6901, 0.5052, 5, 0.921], [0.6914, 0.4271, 0.7679, 0.4012, 0.7752, 0.4789, 0.6963, 0.5014, 5, 0.921], [0.6974, 0.4218, 0.7752, 0.394, 0.7831, 0.4729, 0.7028, 0.4972, 5, 0.921], [0.7037, 0.4161, 0.7829, 0.3862, 0.7914, 0.4663, 0.7096, 0.4926, 5, 0.92], [0.7103, 0.4099, 0.7908, 0.3778, 0.8, 0.4592, 0.7166, 0.4875, 5, 0.92], [0.717, 0.4032, 0.799, 0.3688, 0.8088, 0.4514, 0.724, 0.4819, 5, 0.92], [0.7241, 0.3961, 0.8075, 0.3592, 0.8179, 0.4431, 0.7316, 0.4759, 5, 0.919], [0.7313, 0.3885, 0.8161, 0.3491, 0.8273, 0.4341, 0.7394, 0.4693, 5, 0.919], [0.7386, 0.3804, 0.8249, 0.3383, 0.8369, 0.4246, 0.7474, 0.4623, 5, 0.919], [0.7461, 0.3719, 0.8338, 0.327, 0.8466, 0.4145, 0.7555, 0.4548, 5, 0.919], [0.7537, 0.3629, 0.8428, 0.3152, 0.8564, 0.4038, 0.7637, 0.4468, 5, 0.918], [0.7612, 0.3536, 0.8518, 0.303, 0.8662, 0.3928, 0.7719, 0.4385, 5, 0.918], [0.7687, 0.3441, 0.8607, 0.2905, 0.8759, 0.3814, 0.7801, 0.4299, 5, 0.918], [0.776, 0.3344, 0.8694, 0.2779, 0.8854, 0.3697, 0.7881, 0.4211, 5, 0.918], [0.7831, 0.3247, 0.8778, 0.2652, 0.8946, 0.3581, 0.7959, 0.4122, 5, 0.918], [0.7899, 0.3152, 0.8858, 0.2528, 0.9034, 0.3466, 0.8033, 0.4034, 5, 0.917], [0.7962, 0.3059, 0.8933, 0.2408, 0.9116, 0.3354, 0.8102, 0.3949, 5, 0.917], [0.802, 0.2973, 0.9002, 0.2296, 0.9192, 0.325, 0.8166, 0.3868, 5, 0.917], [0.8072, 0.2893, 0.9063, 0.2194, 0.9259, 0.3154, 0.8222, 0.3795, 5, 0.917], [0.8116, 0.2824, 0.9116, 0.2104, 0.9317, 0.307, 0.8271, 0.373, 5, 0.917], [0.8152, 0.2767, 0.9158, 0.203, 0.9364, 0.3001, 0.831, 0.3677, 5, 0.917], [0.8178, 0.2724, 0.919, 0.1975, 0.9399, 0.2949, 0.8339, 0.3637, 5, 0.917], [0.8194, 0.2698, 0.9209, 0.1941, 0.942, 0.2917, 0.8357, 0.3612, 5, 0.917], [0.82, 0.2689, 0.9216, 0.1929, 0.9428, 0.2905, 0.8363, 0.3603, 5, 0.917], [0.818, 0.2732, 0.9194, 0.1982, 0.9403, 0.2958, 0.8341, 0.3646, 5, 0.917], [0.8122, 0.2853, 0.9131, 0.213, 0.9335, 0.3106, 0.8278, 0.3768, 5, 0.918], [0.8034, 0.3034, 0.9036, 0.2351, 0.923, 0.3327, 0.8182, 0.395, 5, 0.919], [0.7923, 0.3255, 0.8918, 0.2621, 0.91, 0.3598, 0.8061, 0.4173, 5, 0.921], [0.7799, 0.3497, 0.8786, 0.2917, 0.8956, 0.3895, 0.7925, 0.4417, 5, 0.923], [0.7668, 0.3746, 0.865, 0.3221, 0.8806, 0.4202, 0.7783, 0.467, 5, 0.926], [0.7539, 0.3993, 0.8515, 0.3522, 0.8658, 0.4507, 0.7642, 0.4921, 5, 0.929], [0.7416, 0.4233, 0.8388, 0.3814, 0.8519, 0.4804, 0.7508, 0.5167, 5, 0.933], [0.7302, 0.4465, 0.8273, 0.4095, 0.8392, 0.5091, 0.7384, 0.5406, 5, 0.937], [0.72, 0.469, 0.8171, 0.4366, 0.828, 0.5371, 0.7272, 0.564, 5, 0.941], [0.7111, 0.491, 0.8083, 0.463, 0.8183, 0.5643, 0.7175, 0.587, 5, 0.946], [0.7036, 0.5129, 0.8011, 0.4888, 0.8103, 0.5913, 0.7091, 0.61, 5, 0.951], [0.6974, 0.5348, 0.7953, 0.5144, 0.8038, 0.6181, 0.7022, 0.6331, 5, 0.956], [0.6924, 0.5569, 0.791, 0.5399, 0.7989, 0.6451, 0.6967, 0.6566, 5, 0.962], [0.6887, 0.5793, 0.7881, 0.5656, 0.7955, 0.6724, 0.6925, 0.6806, 4, 0.967], [0.6862, 0.6022, 0.7866, 0.5915, 0.7935, 0.7002, 0.6895, 0.7052, 3, 0.972], [0.6848, 0.6256, 0.7864, 0.6177, 0.793, 0.7284, 0.6877, 0.7305, 3, 0.977], [0.6844, 0.6493, 0.7875, 0.6442, 0.7939, 0.7572, 0.6871, 0.7565, 3, 0.981], [0.6852, 0.6734, 0.7899, 0.6708, 0.7963, 0.7866, 0.6876, 0.7831, 3, 0.985], [0.687, 0.6978, 0.7938, 0.6976, 0.8002, 0.8165, 0.6893, 0.8103, 3, 0.988], [0.6899, 0.7222, 0.7993, 0.7244, 0.8058, 0.8469, 0.6921, 0.838, 3, 0.991], [0.6941, 0.7465, 0.8065, 0.751, 0.8133, 0.8778, 0.6963, 0.8662, 3, 0.993], [0.6995, 0.7706, 0.8158, 0.7774, 0.8231, 0.9092, 0.7019, 0.8948, 3, 0.994], [0.7067, 0.7947, 0.8278, 0.8038, 0.8358, 0.9419, 0.7094, 0.9246, 4, 0.995], [0.7162, 0.8201, 0.8435, 0.8317, 0.8525, 0.9777, 0.7193, 0.957, 4, 0.994], [0.7283, 0.847, 0.8634, 0.8615, 0.8739, 1.0174, 0.732, 0.9927, 4, 0.993], [0.7434, 0.8759, 0.8881, 0.8937, 0.9007, 1.062, 0.748, 1.0323, 4, 0.99], [0.7619, 0.9071, 0.9187, 0.9288, 0.9342, 1.1124, 0.7679, 1.0768, 5, 0.984], [0.7846, 0.941, 0.9563, 0.9675, 0.9756, 1.1702, 0.7924, 1.1269, 5, 0.977], [0.812, 0.978, 1.0022, 1.0104, 1.0271, 1.2369, 0.8225, 1.1839, 5, 0.966], [0.8452, 1.0186, 1.0584, 1.0584, 1.0909, 1.3148, 0.8593, 1.249, 5, 0.951], [0.885, 1.0629, 1.127, 1.1121, 1.1704, 1.4062, 0.9043, 1.3237, 5, 0.933], [0.9327, 1.1112, 1.2105, 1.1722, 1.2696, 1.5144, 0.9591, 1.4093, 5, 0.909], [0.9892, 1.163, 1.3117, 1.2392, 1.3933, 1.6426, 1.0257, 1.5069, 5, 0.882], [1.055, 1.2174, 1.4332, 1.3126, 1.5472, 1.7937, 1.1055, 1.617, 5, 0.851], [1.1299, 1.2723, 1.5759, 1.3908, 1.7363, 1.9698, 1.1994, 1.7383, 5, 0.817], [1.2117, 1.3242, 1.7377, 1.4699, 1.9625, 2.1685, 1.306, 1.8662, 5, 0.783], [1.3, 1.3674, 1.9203, 1.5431, 2.2349, 2.388, 1.4266, 1.9955, 5, 0.749], [1.3953, 1.3984, 2.1273, 1.6066, 2.5689, 2.6318, 1.5636, 2.1238, 5, 0.716], [1.4971, 1.4149, 2.3611, 1.6563, 2.9831, 2.9048, 1.7191, 2.2485, 5, 0.684], [1.6049, 1.4146, 2.6241, 1.6886, 3.505, 3.2151, 1.8952, 2.3671, 5, 0.653], [1.7181, 1.3963, 2.9193, 1.6998, 4.1771, 3.5767, 2.0947, 2.4778, 5, 0.622], [1.8366, 1.3591, 3.2513, 1.6866, 5.0705, 4.015, 2.3215, 2.5791, 5, 0.592], [1.9604, 1.3033, 3.6263, 1.6463, 6.3141, 4.5786, 2.5812, 2.6712, 5, 0.562], [2.0901, 1.2295, 4.0542, 1.5765, 8.1687, 5.369, 2.8824, 2.7554, 5, 0.532], [2.227, 1.1391, 4.5499, 1.4751, 11.2528, 6.63, 3.2378, 2.8351, 5, 0.502], [2.373, 1.0334, 5.136, 1.3391, 17.4626, 9.1118, 3.6674, 2.916, 5, 0.473], [2.5306, 0.9137, 5.8473, 1.1638, 36.7519, 16.7525, 4.202, 3.0067, 5, 0.444], [2.703, 0.7811, 6.7372, 0.9407, -620.4124, -243.193, 4.8915, 3.12, 5, 0.415], [2.8934, 0.6363, 7.8907, 0.655, -34.0172, -11.2551, 5.8199, 3.276, 5, 0.387], [3.1055, 0.4795, 9.4482, 0.2798, -17.79, -4.8571, 7.1383, 3.5084, 5, 0.361], [3.3421, 0.3112, 11.6564, -0.2345, -12.198, -2.6713, 9.1453, 3.881, 5, 0.336], [3.6047, 0.132, 14.9848, -0.9853, -9.3907, -1.5898, 12.5191, 4.5354, 5, 0.312], [3.8921, -0.0563, 20.4357, -2.1832, -7.7286, -0.962, 19.1793, 5.8686, 5, 0.291], [4.1981, -0.2497, 30.5435, -4.3643, -6.6567, -0.5664, 37.412, 9.5872, 5, 0.272], [4.5099, -0.4408, 53.8566, -9.34, -5.936, -0.3068, 229.6142, 49.1163, 5, 0.256], [4.8059, -0.6179, 145.6989, -28.8402, -5.4489, -0.1353, -70.331, -12.6411, 5, 0.243], [5.056, -0.7649, -517.3749, 111.7365, -5.1323, -0.0261, -35.4171, -5.4728, 5, 0.234], [5.2262, -0.8638, -134.6537, 30.5737, -4.9525, 0.035, -27.0172, -3.7547, 5, 0.228], [5.2872, -0.899, -107.4384, 24.799, -4.8939, 0.0548, -24.9853, -3.3402, 5, 0.226]];
   const PAGE = [379 / 1024, 80 / 645, 765 / 1024, 627 / 645];  // where the certificate page sits inside the screen image
 
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage');
   const tour = document.getElementById('tour'), view = document.getElementById('view');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let mode = 'day', cur = 0, target = 0, shown = -1, holding = false;
-  const sets = { day: new Array(N), night: new Array(N) }, count = { day: 0, night: 0 };
+  let cur = 0, target = 0, shown = -1, holding = false;
 
-  // ---------------- frames ----------------
-  function load(set, onDone) {
-    for (let i = 0; i < N; i++) {
-      const im = new Image(); im.decoding = 'async';
-      im.onload = () => {
-        count[set]++;
-        if (set === mode) {
-          document.getElementById('loadBar').style.width = (count[set] / N * 100) + '%';
-          document.getElementById('loadTxt').textContent = count[set] < N ? `Loading frames ${count[set]}/${N}` : '';
-          document.getElementById('load').style.opacity = count[set] < N ? 1 : 0;
-          shown = -1;
-        }
-        if (count[set] === N && onDone) onDone();
-      };
-      im.src = SRC[set](i); sets[set][i] = im;
-    }
+  // ---------------- the orbit: where is the station right now? ----------------
+  // ISS TLE epoch 2026-12-02 19:29 UTC, flown as a circular orbit with Earth's J2 drift. It never decays, so it is a fixed
+  // path that stays within ~50 km of the real track for the week of the passes and keeps going forever after.
+  const ORB = (() => {
+    const MU = 398600.4418, RE = 6378.137, J2 = 1.08263e-3, d = Math.PI / 180;
+    const n = 15.49691666597898 * 2 * Math.PI / 86400, inc = 51.6311 * d, a = Math.cbrt(MU / (n * n)), k = 1.5 * n * J2 * (RE / a) ** 2;
+    return { ej: 2461377.31239735, n, inc, ra0: 185.5790 * d, u0: (88.8101 + 271.3739) * d, dra: -k * Math.cos(inc), dw: .5 * k * (5 * Math.cos(inc) ** 2 - 1) };
+  })();
+  const D = Math.PI / 180;
+  function gmst(jd) { const T = (jd - 2451545) / 36525, g = 67310.54841 + (876600 * 3600 + 8640184.812866) * T + .093104 * T * T - 6.2e-6 * T ** 3; return ((g % 86400 + 86400) % 86400) / 240 * D; }
+  function sunDir(jd) {
+    const n = jd - 2451545, L = (280.46 + .9856474 * n) * D, g = (357.528 + .9856003 * n) * D;
+    const lam = L + 1.915 * D * Math.sin(g) + .02 * D * Math.sin(2 * g), eps = (23.439 - 4e-7 * n) * D;
+    return [Math.cos(lam), Math.cos(eps) * Math.sin(lam), Math.sin(eps) * Math.sin(lam)];
   }
-  load('day', () => load('night'));
+  function station(ms) {                                       // ground point, heading and sunlight at a moment
+    const at = t => {
+      const jd = t / 864e5 + 2440587.5, s = (jd - ORB.ej) * 86400, ra = ORB.ra0 + ORB.dra * s, u = ORB.u0 + (ORB.n + ORB.dw) * s, ci = Math.cos(ORB.inc);
+      const r = [Math.cos(ra) * Math.cos(u) - Math.sin(ra) * Math.sin(u) * ci, Math.sin(ra) * Math.cos(u) + Math.cos(ra) * Math.sin(u) * ci, Math.sin(u) * Math.sin(ORB.inc)];
+      const g = gmst(jd), x = Math.cos(g) * r[0] + Math.sin(g) * r[1], y = -Math.sin(g) * r[0] + Math.cos(g) * r[1], sd = sunDir(jd);
+      return { lat: Math.asin(r[2]) / D, lon: Math.atan2(y, x) / D, sun: Math.asin(r[0] * sd[0] + r[1] * sd[1] + r[2] * sd[2]) / D };
+    };
+    const p = at(ms), q = at(ms + 10000), dl = ((q.lon - p.lon + 540) % 360) - 180;
+    p.head = Math.atan2(dl * Math.cos(p.lat * D), q.lat - p.lat) / D;
+    return p;
+  }
+  function arc(a, b) {                                         // great-circle distance in km
+    const [p1, l1] = a.map(v => v * D), [p2, l2] = b.map(v => v * D);
+    return 6371 * Math.acos(Math.min(1, Math.sin(p1) * Math.sin(p2) + Math.cos(p1) * Math.cos(p2) * Math.cos(l1 - l2)));
+  }
+  function nearestPass(st) {
+    const kind = st.sun > -6 ? 'day' : 'night';                // the ground below is lit until civil twilight ends
+    return PASSES.filter(p => p.kind === kind).map(p => ({ p, km: arc([st.lat, st.lon], p.sub) })).sort((a, b) => a.km - b.km)[0];
+  }
+  const fmtLat = v => `${Math.abs(v).toFixed(1)}°${v >= 0 ? 'N' : 'S'}`, fmtLon = v => `${Math.abs(v).toFixed(1)}°${v >= 0 ? 'E' : 'W'}`;
+  const compass = h => ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(((h % 360) + 360) % 360 / 45) % 8];
+  const fmtUtc = iso => { const t = new Date(iso); return `${t.getUTCDate()} ${t.toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' })} ${t.getUTCFullYear()}, ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')} UTC`; };
+
+  // ---------------- frames: two layers, each fetched as two bundles (every 4th frame first, then the rest) ----------------
+  const cache = {};
+  async function fetchBundle(L, url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(url + ' ' + res.status);
+    const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), parts = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      parts.push(value); got += value.length; L.bytes[url] = [got, Math.max(total, got)];   // gzip makes content-length the compressed size
+    }
+    const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+    let frames;                                                // [frame index, webp bytes]
+    if (url.endsWith('.json')) {                               // same bundle, as JSON with base64 frames (for hosts that won't serve .bin)
+      const j = JSON.parse(new TextDecoder().decode(buf));
+      frames = j.f.map((i, k) => { const t = atob(j.d[k]), a = new Uint8Array(t.length); for (let q = 0; q < t.length; q++) a[q] = t.charCodeAt(q); return [i, a]; });
+    } else {
+      const hl = new DataView(buf.buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(buf.subarray(4, 4 + hl)));
+      let at = 4 + hl; frames = head.f.map((i, k) => [i, buf.subarray(at, at += head.n[k])]);
+    }
+    frames.forEach(([i, bytes]) => {
+      const u = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
+      const im = new Image(); im.decoding = 'async';
+      im.onload = () => { L.ok[i] = 1; L.n++; if (L === on.earth || L === on.cabin) shown = -1; };
+      im.src = u; L.im[i] = im; L.urls.push(u);
+    });
+  }
+  function layer(key, base) {
+    if (cache[key]) return cache[key];
+    const L = cache[key] = { im: new Array(N), ok: new Uint8Array(N), n: 0, bytes: {}, urls: [] };
+    fetchBundle(L, base + '.a' + EXT).then(() => fetchBundle(L, base + '.b' + EXT)).catch(e => console.error(e));
+    return L;
+  }
+  function drop(key) { cache[key].urls.forEach(u => URL.revokeObjectURL(u)); delete cache[key]; }
+  const on = { earth: null, cabin: null, pass: null };
+  function show(pass) {
+    on.pass = pass;
+    on.cabin = layer('cabin_' + pass.kind, SRC.cabin(pass.kind));
+    on.earth = layer('earth_' + pass.id, SRC.earth(pass.id));
+    for (const k in cache) if (k.startsWith('earth_') && cache[k] !== on.earth) drop(k);   // let old passes go
+    shown = -1;
+  }
 
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2);
@@ -254,13 +323,25 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
   }
   const ro = new ResizeObserver(size); ro.observe(cv);
   function nearest(i) {
-    const a = sets[mode];
-    for (let k = 0; k < N; k++) for (const j of [i - k, i + k]) if (j >= 0 && j < N && a[j] && a[j].complete && a[j].naturalWidth) return j;
+    if (!on.earth) return -1;
+    for (let k = 0; k < N; k++) for (const j of [i - k, i + k]) if (j >= 0 && j < N && on.earth.ok[j] && on.cabin.ok[j]) return j;
     return -1;
   }
   function draw(i) {
-    const im = sets[mode][i], W = cv.width, H = cv.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
-    const w = im.naturalWidth * s, h = im.naturalHeight * s; ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+    const W = cv.width, H = cv.height;
+    for (const im of [on.earth.im[i], on.cabin.im[i]]) {
+      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+    }
+  }
+  function loading() {
+    if (!on.earth) return;
+    const n = on.earth.n + on.cabin.n, done = n >= 2 * N;
+    let f = 0;                                                 // the bar follows bytes over the four bundles; the label counts decoded frames
+    for (const L of [on.earth, on.cabin]) for (const u in L.bytes) f += L.bytes[u][0] / L.bytes[u][1] / 4;
+    document.getElementById('loadBar').style.width = (done ? 100 : Math.min(99, f * 100)) + '%';
+    document.getElementById('loadTxt').textContent = done ? '' : n ? `Loading frames ${Math.round(n / 2)}/${N}` : 'Loading frames';
+    document.getElementById('load').style.opacity = done ? 0 : 1;
   }
   function progress() {
     const r = tour.getBoundingClientRect(), run = tour.offsetHeight - innerHeight;
@@ -336,7 +417,7 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
     if (Math.abs(target - cur) < .002) cur = target;
     const f = nearest(Math.round(cur));
     if (f >= 0 && f !== shown) { draw(f); shown = f; }
-    stepPan();
+    stepPan(); loading();
     document.getElementById('bar').style.width = (p * 100) + '%';
     for (const [id, a, b] of CAPS) document.getElementById(id).classList.toggle('on', p >= a && p < b);
     document.getElementById('hint').style.opacity = p > .02 ? 0 : 1;
@@ -345,20 +426,35 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
   }
   requestAnimationFrame(tick);
 
-  // ---------------- day / night ----------------
-  const bD = document.getElementById('bDay'), bN = document.getElementById('bNight');
-  const TXT = {
-    day: ['Below: western India and the Arabian Sea', '3 December 2026, 03:20 UTC. Heading east toward East Asia at 7.66 km/s, so the ground slides past to the left. Position and sunlight are real for that minute.'],
-    night: ['Below: the Americas at night', '4 December 2026, 00:14 UTC. City lights on the night side, the station moving along its real track at 7.66 km/s.']
-  };
-  function setMode(m) {
-    if (m === mode) return;
-    mode = m; shown = -1;
-    bD.setAttribute('aria-pressed', m === 'day'); bN.setAttribute('aria-pressed', m === 'night');
-    document.getElementById('earthTitle').textContent = TXT[m][0]; document.getElementById('earthText').textContent = TXT[m][1];
-    if (count[m] < N) document.getElementById('load').style.opacity = 1;
+  // ---------------- which view: live (nearest rendered pass to the station now) or a chosen pass ----------------
+  const sel = document.getElementById('pass'), live = document.getElementById('live');
+  sel.add(new Option('Live: nearest to the station now', 'live'));
+  for (const [kind, name] of [['day', 'Day passes'], ['night', 'Night passes']]) {
+    const g = document.createElement('optgroup'); g.label = name;
+    for (const p of PASSES.filter(p => p.kind === kind)) g.appendChild(new Option(p.label, p.id));
+    sel.appendChild(g);
   }
-  bD.addEventListener('click', () => setMode('day')); bN.addEventListener('click', () => setMode('night'));
+  let pick0 = null;
+  function caption() {
+    const p = on.pass, isLive = sel.value === 'live';
+    document.getElementById('earthTitle').textContent = 'Below: ' + p.label.replace(/^The /, 'the ');
+    document.getElementById('earthText').textContent = (isLive
+      ? (pick0.km < 1500 ? `The station is passing near here right now, about ${Math.round(pick0.km / 50) * 50} km away. `
+        : `None of the rendered passes is near the station right now, so this is the closest ${p.kind === 'day' ? 'daylight' : 'night'} view. `)
+      : '') + `${fmtUtc(p.utc)}. Moving at 7.66 km/s, so the ground slides past to the left. Position and sunlight are real for that minute.`;
+  }
+  function tickLive() {
+    const st = station(Date.now());
+    live.innerHTML = `<span class="dot"></span>Station now <b>${fmtLat(st.lat)} ${fmtLon(st.lon)}</b><br>heading ${compass(st.head)}, ${st.sun > -6 ? 'in daylight' : 'over the night side'}`;
+    return st;
+  }
+  function choose() {
+    if (sel.value === 'live') { pick0 = nearestPass(tickLive()); show(pick0.p); }
+    else show(PASSES.find(p => p.id === sel.value));
+    caption();
+  }
+  sel.addEventListener('change', choose);
+  choose(); setInterval(tickLive, 1000);
 
   // ---------------- pick up / put back ----------------
   const lb = document.getElementById('lb'), certBtn = document.getElementById('certBtn'), lbClose = document.getElementById('lbClose');
