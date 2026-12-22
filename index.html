@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keshav's Station</title>
+<meta name="description" content="Keshav Madhusudanan's CV as a tour of a space station, rendered in Blender.">
+<!-- the cupola's round centre window ringed by six panes, in the page's signal green -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305070b'/%3E%3Cpath d='M16 3.5 26.8 9.75v12.5L16 28.5 5.2 22.25V9.75z' fill='none' stroke='%23a9c4d3' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='16' r='5.6' fill='%230b2a4a' stroke='%238fdcb4' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -63,6 +66,28 @@ h1,h2,.placard{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-wei
 .c-mrd dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:16px 0 0;font-size:15px}
 .c-mrd dt{color:var(--dim)}.c-mrd dd{margin:0}
 .c-earth{left:max(5vw,20px);top:11vh}
+/* drums logbook: the four Trinity grades as steps, each opens its certificate */
+.log{margin-top:16px;padding-top:14px;border-top:1px solid rgba(169,196,211,.16)}
+.log .lh{font:500 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:relative}
+.steps::before{content:"";position:absolute;left:12%;right:12%;top:9px;height:1px;background:rgba(169,196,211,.28)}
+.steps button{position:relative;width:100%;min-height:44px;padding:20px 4px 4px;border:0;border-radius:4px;background:none;color:var(--ink);cursor:zoom-in;
+  font:500 13px/1.25 "IBM Plex Sans",sans-serif;text-align:center}
+.steps button::before{content:"";position:absolute;left:50%;top:4px;width:9px;height:9px;margin-left:-5px;border-radius:50%;background:var(--bg);border:1.5px solid var(--panel)}
+.steps .top::before{background:var(--sig);border-color:var(--sig)}
+.steps small{display:block;font-size:12px;color:var(--dim)}
+.steps i{display:block;font-style:normal;font-size:12px;color:var(--dim)}
+.steps .top i{color:var(--sig)}
+.steps button:hover{background:rgba(169,196,211,.08)}
+.steps button:focus-visible,.lnk:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.log p{margin:10px 0 0;font-size:13px;color:var(--dim);max-width:none;text-shadow:none}
+.lnk{padding:0;border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-decoration-color:rgba(169,196,211,.45);text-underline-offset:3px;cursor:zoom-in}
+.lnk:hover{text-decoration-color:var(--sig)}
+/* school sports: one quiet line in the cupola caption, opening a gallery */
+.c-earth .fit{margin-top:14px;font-size:14px;color:var(--dim)}
+.c-earth .fit>span:first-child{font:500 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sig);margin-right:6px}
+.c-earth.on .lnk{pointer-events:auto}
+.c-earth .lnk{display:inline-block;padding:10px 0;margin:-10px 0}   /* a taller tap target without opening up the line spacing */
 
 /* ---------- background music: only this toggle shows; the audio itself has no on-screen player ---------- */
 .snd[hidden]{display:none}
@@ -143,6 +168,13 @@ h1,h2,.placard{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-wei
   color:var(--ink);font:400 22px/1 sans-serif;cursor:pointer;transition:opacity .3s}
 .lb .x:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
 @media(hover:none){.lb .bar .k{display:none}}
+.lb .nv{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;border:1px solid rgba(169,196,211,.3);background:rgba(8,12,18,.6);
+  color:var(--ink);font:400 26px/1 sans-serif;cursor:pointer;transition:opacity .3s;z-index:1}
+.lb .nv.p{left:14px}.lb .nv.n{right:14px}
+.lb .nv[hidden],.lb .cnt[hidden]{display:none}
+.lb .nv:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.lb.flying .nv{opacity:0}
+.lb img.swap{transition:opacity .18s;opacity:0}
 
 footer{border-top:1px solid rgba(169,196,211,.14);padding:36px max(5vw,20px) 48px;color:var(--dim);font-size:14px}
 footer .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
@@ -186,7 +218,7 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
     </div>
 
     <div class="cap c-mod" id="c1">
-      <span class="placard">Module 01 · Rhythm</span>
+      <span class="placard">Module 01 · Rhythm &amp; Recreation</span>
       <h2>Rock &amp; Pop Drums, Grade 3, with Distinction</h2>
       <div class="row">
         <dl>
@@ -199,6 +231,17 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
           <img src="img/certificate-thumb.webp" alt="" width="240" height="339">
           <span>View</span>
         </button>
+      </div>
+      <div class="log">
+        <span class="lh">Logbook</span>
+        <!-- every grade from the first exam on: steady progress says more than one certificate. Each opens its scan (ID numbers removed). -->
+        <ol class="steps">
+          <li><button type="button" data-c="drums-initial" aria-label="Initial, Merit, April 2019: view the certificate"><small>2019</small>Initial<i>Merit</i></button></li>
+          <li><button type="button" data-c="drums-grade1" aria-label="Grade 1, Merit, July 2020: view the certificate"><small>2020</small>Grade 1<i>Merit</i></button></li>
+          <li><button type="button" data-c="drums-grade2" aria-label="Grade 2, Distinction, October 2021: view the certificate"><small>2021</small>Grade 2<i>Distinction</i></button></li>
+          <li><button type="button" class="top" data-c="grade3" aria-label="Grade 3, Distinction, November 2022: view the certificate"><small>2022</small>Grade 3<i>Distinction</i></button></li>
+        </ol>
+        <p>On stage: <button type="button" class="lnk" data-c="kdc-polyrhythm-19">Polyrhythm '19</button>, the Kunal's Drum Class students' concert.</p>
       </div>
       <p class="tip">The certificate is open on the laptop to the right. Click its screen to pick it up.</p>
     </div>
@@ -218,6 +261,9 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
       <span class="placard">Cupola · looking out to the side</span>
       <h2 id="earthTitle">Below: the view from the station's orbit</h2>
       <p id="earthText"></p>
+      <!-- extracurricular, kept to one line like the languages (Keshav: complementary, not a feature) -->
+      <p class="fit"><span>Crew fitness</span> School sports meets, 2022–23: 1st in tug of war and throwball; 2nd in kho-kho, the 100&nbsp;m, 200&nbsp;m and 4×100&nbsp;m relay.
+        <button type="button" class="lnk" data-c="sports">View the 7 certificates</button></p>
     </div>
 
     <div class="hint" id="hint"><span>Scroll to board</span><i></i></div>
@@ -227,12 +273,14 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Certificate" aria-hidden="true">
   <button type="button" class="x" id="lbClose" aria-label="Put the certificate back">×</button>
+  <button type="button" class="nv p" id="lbPrev" aria-label="Previous certificate" hidden>‹</button>
+  <button type="button" class="nv n" id="lbNext" aria-label="Next certificate" hidden>›</button>
   <figure>
     <div class="hold" id="hold">
       <img id="lbImg" src="img/certificate.webp" alt="Trinity College London certificate: Keshav Madhusudanan is awarded Grade 3 Rock &amp; Pop Drums, Level 1 Award in Graded Examination in Rock and Pop, with Distinction, November 2022" draggable="false">
     </div>
-    <figcaption>Scanned from the original. Personal ID numbers removed.</figcaption>
-    <div class="bar"><span><kbd>Esc</kbd>Put back</span><span class="k"><kbd>Drag</kbd>Tilt</span></div>
+    <figcaption id="lbCap">Scanned from the original. Personal ID numbers removed.</figcaption>
+    <div class="bar"><span><kbd>Esc</kbd>Put back</span><span class="cnt" id="lbCnt" hidden><kbd>← →</kbd><b id="lbN"></b></span><span class="k"><kbd>Drag</kbd>Tilt</span></div>
   </figure>
 </div>
 
@@ -554,18 +602,46 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
   choose(); setInterval(tickLive, 1000);
 
   // ---------------- pick up / put back ----------------
+  // every certificate the page can show. src: scan with personal ID numbers cut out (originals stay off the repo, in incoming/)
+  const CUT = 'Scanned from the original. Personal ID numbers removed.', SCAN = 'Scanned from the original.';
+  const trinity = (g, r, d) => ({ src: `img/certs/drums-${g.toLowerCase().replace(' ', '')}.webp`, cap: CUT,
+    alt: `Trinity College London certificate: Keshav Madhusudanan is awarded ${g} Rock & Pop Drums, with ${r}, ${d}` });
+  const sport = (n, ev, pl, d) => ({ src: `img/certs/sports-${n}.webp`, cap: `${ev}: ${pl}. Somaiya School annual sports meet, ${d}.`,
+    alt: `Somaiya School certificate of merit: Keshav Madhusudanan, ${pl} in ${ev}, annual sports meet, ${d}` });
+  const CERT = {
+    grade3: [{ src: 'img/certificate.webp', cap: CUT, alt: document.getElementById('lbImg').alt }],
+    'drums-initial': [trinity('Initial', 'Merit', 'April 2019')],
+    'drums-grade1': [trinity('Grade 1', 'Merit', 'July 2020')],
+    'drums-grade2': [trinity('Grade 2', 'Distinction', 'October 2021')],
+    'kdc-polyrhythm-19': [{ src: 'img/certs/kdc-polyrhythm-19.webp', cap: SCAN,
+      alt: "Kunal's Drum Class certificate of participation: Keshav Madhusudanan took part in Polyrhythm '19, the students' concert, 10 March 2019" }],
+    sports: [sport(5, 'Inter-house tug of war', '1st', 'December 2023'), sport(7, 'Inter-house throwball', '1st', 'December 2023'),
+      sport(6, 'Inter-house kho-kho', '2nd', 'December 2023'), sport(2, 'Inter-house throwball', '2nd', 'December 2022'),
+      sport(4, '100 m', '2nd', 'December 2022'), sport(1, '200 m', '2nd', 'December 2022'), sport(3, 'Inter-house 4×100 m relay', '2nd', 'December 2022')],
+  };
   const lb = document.getElementById('lb'), certBtn = document.getElementById('certBtn'), lbClose = document.getElementById('lbClose');
-  const img = document.getElementById('lbImg'), hold = document.getElementById('hold');
-  let from = null, anim = null;
+  const img = document.getElementById('lbImg'), hold = document.getElementById('hold'), lbCap = document.getElementById('lbCap');
+  const lbPrev = document.getElementById('lbPrev'), lbNext = document.getElementById('lbNext'), lbCnt = document.getElementById('lbCnt'), lbN = document.getElementById('lbN');
+  let from = null, anim = null, set = CERT.grade3, idx = 0;
   function sourceQuad(el) {
     if (el === hot) { const r = stage.getBoundingClientRect(); return pageQuad(cur).map(panPoint).map(([x, y]) => [x + r.left, y + r.top]); }
-    const r = certBtn.querySelector('img').getBoundingClientRect();
+    const r = (el.querySelector('img') || el).getBoundingClientRect();
     return [[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom]];
   }
   function startMatrix(q) { img.style.transform = 'none'; const R = img.getBoundingClientRect(); return toMatrix3d(R.width, R.height, q.map(([x, y]) => [x - R.left, y - R.top])).css; }
-  function openLb(el) {
+  function load(i) {                                             // put item i of the current set in the holder
+    idx = (i + set.length) % set.length; const c = set[idx];
+    if (!img.src.endsWith(c.src)) img.src = c.src;
+    img.alt = c.alt; lbCap.textContent = c.cap; lbN.textContent = `${idx + 1} / ${set.length}`;
+    return img.decode().catch(() => {});
+  }
+  async function openLb(el, key = 'grade3') {
     if (holding) return;
-    from = el; const q = sourceQuad(el); holding = true;
+    from = el; set = CERT[key]; holding = true;
+    const many = set.length > 1; lbPrev.hidden = lbNext.hidden = lbCnt.hidden = !many;
+    lb.setAttribute('aria-label', many ? 'Certificates' : 'Certificate');
+    await load(0);
+    const q = sourceQuad(el);
     lb.classList.add('open', 'flying'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; pick.classList.remove('on');
     const M = startMatrix(q); if (anim) anim.cancel();
     anim = img.animate([{ transform: M, filter: 'brightness(1.15)' }, { transform: 'translate(0,-3%) rotateX(14deg) scale(.96)', filter: 'brightness(1)', offset: .6 }, { transform: 'none' }],
@@ -575,18 +651,30 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
   function closeLb() {
     if (!holding) return;
     hold.style.setProperty('--rx', '0deg'); hold.style.setProperty('--ry', '0deg'); hold.style.setProperty('--sheen', 0);
-    const useHot = from === hot && lapQuad(cur).vis === 5;
-    const M = startMatrix(sourceQuad(useHot ? hot : certBtn)); lb.classList.add('flying'); if (anim) anim.cancel();
+    const back = from === hot ? (lapQuad(cur).vis === 5 ? hot : certBtn) : from;   // fly back to where it came from
+    const M = startMatrix(sourceQuad(back)); lb.classList.add('flying'); if (anim) anim.cancel();
     anim = img.animate([{ transform: 'none' }, { transform: 'translate(0,-3%) rotateX(14deg) scale(.96)', offset: .4 }, { transform: M, filter: 'brightness(1.15)' }],
       { duration: reduce ? 1 : 650, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
     lb.classList.remove('open');
-    anim.onfinish = () => { holding = false; lb.classList.remove('flying'); lb.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; anim.cancel(); (useHot ? hot : certBtn).focus({ preventScroll: true }); };
+    anim.onfinish = () => { holding = false; lb.classList.remove('flying'); lb.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; anim.cancel(); back.focus({ preventScroll: true }); };
+  }
+  async function step(d) {                                       // gallery: next / previous, a quick fade between scans
+    if (!holding || set.length < 2 || lb.classList.contains('flying')) return;
+    img.classList.add('swap'); await new Promise(r => setTimeout(r, reduce ? 0 : 180));
+    await load(idx + d); img.classList.remove('swap');
   }
   hot.addEventListener('click', () => openLb(hot));
   certBtn.addEventListener('click', () => openLb(hot.classList.contains('on') ? hot : certBtn));
+  for (const b of document.querySelectorAll('[data-c]')) b.addEventListener('click', () => openLb(b, b.dataset.c));
+  lbPrev.addEventListener('click', () => step(-1)); lbNext.addEventListener('click', () => step(1));
   lbClose.addEventListener('click', closeLb);
   lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'FIGURE') closeLb(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && holding) closeLb(); });
+  document.addEventListener('keydown', e => {
+    if (!holding) return;
+    if (e.key === 'Escape') closeLb();
+    else if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowLeft') step(-1);
+  });
   let drag = null;
   hold.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; hold.classList.add('drag'); hold.setPointerCapture(e.pointerId); });
   hold.addEventListener('pointerup', () => { drag = null; hold.classList.remove('drag'); });
