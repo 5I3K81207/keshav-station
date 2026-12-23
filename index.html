@@ -24,8 +24,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex San
 h1,h2,.placard{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
 
 /* ---------- the tour: a tall track with a sticky stage ---------- */
-#tour{position:relative;height:950vh}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}
+#tour{position:relative;height:1400vh}  /* set from the tour script (BEATS) */
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;overflow:clip;background:#000}
 .view{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}   /* pans gently with the pointer */
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
@@ -34,6 +34,13 @@ h1,h2,.placard{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-wei
 .cap{position:absolute;z-index:3;max-width:min(520px,86vw);opacity:0;transform:translateY(14px);
   transition:opacity .5s ease,transform .5s ease;pointer-events:none}
 .cap.on{opacity:1;transform:none}
+.airlock{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:radial-gradient(ellipse at center,#0b1118 0,#05070b 70%);opacity:0;pointer-events:none;text-align:center}
+.airlock .placard{font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.airlock i{width:46px;height:46px;border:2px solid var(--panel);border-radius:10px;opacity:.7;position:relative}
+.airlock i::after{content:"";position:absolute;inset:9px;border:1.5px solid var(--sig);border-radius:50%}
+.airlock b{font:600 clamp(28px,4vw,40px)/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+.airlock small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sig)}
 .cap .placard{display:inline-block;font-size:15px;font-weight:500;color:var(--sig);margin-bottom:10px}
 .cap h1{font-size:clamp(40px,6vw,64px)}
 .cap h2{font-size:clamp(32px,4.4vw,48px)}
@@ -66,6 +73,49 @@ h1,h2,.placard{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-wei
 .c-mrd dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:16px 0 0;font-size:15px}
 .c-mrd dt{color:var(--dim)}.c-mrd dd{margin:0}
 .c-earth{left:max(5vw,20px);top:11vh}
+/* hologram: the overlay canvas shows only while the projector is on; its caption is a quiet card, like the mridangam's */
+#holoCv{pointer-events:none;opacity:0}
+#cards{pointer-events:none;opacity:0;transition:opacity .4s}
+/* look around: the cube view replaces the frame while turned; the stage takes sideways swipes, the page keeps vertical ones */
+#look{pointer-events:none;opacity:0}
+.stage{touch-action:pan-y pinch-zoom}
+.stage.looking{cursor:grabbing}
+.lookbtn{position:absolute;left:50%;bottom:22px;transform:translate(-50%,8px);z-index:4;display:flex;align-items:center;gap:8px;
+  padding:8px 14px 8px 10px;border-radius:999px;border:1px solid rgba(169,196,211,.28);background:rgba(8,12,18,.55);color:var(--ink);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:500 13px/1 "IBM Plex Sans",sans-serif;cursor:pointer;
+  opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+.lookbtn.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.lookbtn:hover{border-color:var(--sig)}
+.lookbtn:focus-visible{outline:2px solid var(--sig);outline-offset:3px}
+.lookbtn i{width:16px;height:16px;border:1.5px solid var(--sig);border-radius:50%;position:relative}
+.lookbtn i::after{content:"";position:absolute;left:50%;top:-1.5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--sig);
+  animation:orbit 3.2s linear infinite;transform-origin:2px 9.5px}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.c-holo{left:max(5vw,20px);bottom:9vh;max-width:min(400px,86vw);background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(169,196,211,.22);border-radius:6px;padding:20px 22px}
+.c-holo .placard{color:#7fd6f0}
+.c-holo .src{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:14px;font-size:14px}
+.c-holo .src a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(127,214,240,.5);text-underline-offset:3px;padding:8px 0;margin:-8px 0}
+.c-holo .src a:hover{text-decoration-color:#7fd6f0}
+.c-holo .src a:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.c-holo.on .src a{pointer-events:auto}
+.c-holo .by{color:var(--dim);font-size:13px}
+/* the station track's captions: the same card as Module 01's, links styled like the hologram's source line */
+.c-st .src{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:14px;font-size:14px}
+.c-st .src a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(143,220,180,.5);text-underline-offset:3px;padding:8px 0;margin:-8px 0}
+.c-st .src a:hover{text-decoration-color:var(--sig)}
+.c-st .src a:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.c-st .by{color:var(--dim);font-size:13px}
+.c-st dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:16px 0 0;font-size:15px}
+.c-st dt{color:var(--dim)}.c-st dd{margin:0}
+.c-st abbr{text-decoration:none;cursor:help}
+.steps.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.steps.s3::before{left:17%;right:17%}
+.c-lang{left:max(5vw,20px);bottom:14vh}   /* the panel and headset sit right of centre at this stop; the bare wall is on the left */
+.c-lang::before{content:"";position:absolute;z-index:-1;inset:-30% -35% -40% -30%;background:radial-gradient(closest-side,rgba(3,6,10,.78),rgba(3,6,10,.45) 60%,transparent)}
+.c-lang .comms{font-size:16px;line-height:1.7;max-width:none}
+.c-lang .comms b{font-weight:500;white-space:nowrap}
+.c-lang .comms em{font-style:normal;font-size:13px;color:var(--sig);opacity:.85;margin-left:2px}
 /* drums logbook: the four Trinity grades as steps, each opens its certificate */
 .log{margin-top:16px;padding-top:14px;border-top:1px solid rgba(169,196,211,.16)}
 .log .lh{font:500 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
@@ -124,8 +174,26 @@ h1,h2,.placard{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-wei
   background:rgba(8,12,18,.78);border:1px solid rgba(169,196,211,.3);border-radius:999px;padding:7px 11px;white-space:nowrap;
   opacity:0;transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
 .pick.on{opacity:1;transform:translate(-50%,0)}
+/* station track hotspots: invisible until hovered or focused; a soft outline breathes once when the view comes to rest */
+.spots{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none}
+.spots polygon{fill:rgba(143,220,180,0);stroke:var(--sig);stroke-width:1.5;stroke-opacity:0;stroke-linejoin:round;
+  pointer-events:none;cursor:pointer;transition:fill .2s,stroke-opacity .2s;outline:none}
+.spots .on polygon,.spots polygon.on{pointer-events:auto}
+.spots .on:hover polygon,.spots polygon.on:hover,.spots .on:focus-visible polygon,.spots polygon.on:focus-visible{fill:rgba(143,220,180,.09);stroke-opacity:.9}
+.spots .cue polygon,.spots polygon.cue{animation:cue 1.8s ease-in-out}
+@keyframes cue{40%{stroke-opacity:.55}}
 
 /* ---------- view picker + live readout on the stage ---------- */
+.map{position:absolute;top:16px;left:16px;z-index:4;display:flex;gap:2px;padding:3px;border:1px solid rgba(169,196,211,.22);border-radius:999px;
+  background:rgba(8,12,18,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .4s;pointer-events:none}
+.map.on{opacity:1;pointer-events:auto}
+.map a{font:500 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);
+  text-decoration:none;padding:8px 11px;border-radius:999px;white-space:nowrap}
+.map a:hover{color:var(--ink);background:rgba(169,196,211,.1)}
+.map a[aria-current]{color:var(--bg);background:var(--sig)}
+.map a:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.map[hidden],.lookbtn[hidden]{display:none}
+@media(max-width:640px){.map{top:auto;bottom:66px;left:50%;transform:translateX(-50%)}.map a{padding:7px 8px;font-size:12px}}   /* above "Look around" */
 .pk{position:absolute;top:16px;right:16px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .pk label{position:relative;display:inline-flex;align-items:center;border:1px solid rgba(169,196,211,.3);border-radius:999px;
   background:rgba(8,12,18,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -186,8 +254,9 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
   .c-mod .row{gap:14px}.cert{width:64px}
   .live{display:none}
   .c-mrd{left:20px;right:20px;bottom:10vh;max-width:none}
+  .c-holo{left:20px;right:20px;bottom:10vh;max-width:none}
 }
-@media(prefers-reduced-motion:reduce){.cap{transition:none}.live .dot,.hint i,.hot::after,.glint::before,.glint::after,.snd i b{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.spots polygon{animation:none!important}.cap{transition:none}.live .dot,.hint i,.lookbtn i::after,.hot::after,.glint::before,.glint::after,.snd i b{animation:none!important}}
 </style>
 </head>
 <body>
@@ -196,12 +265,22 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
   <div class="stage" id="stage">
     <div class="view" id="view">
       <canvas id="cv" aria-hidden="true"></canvas>
+      <canvas id="look" aria-hidden="true"></canvas>
+      <canvas id="holoCv" aria-hidden="true"></canvas>
+      <canvas id="cards" aria-hidden="true"></canvas>
       <button type="button" class="hot" id="hot" aria-label="Pick up the certificate shown on the laptop" tabindex="-1"></button>
       <div class="glint" id="glint" aria-hidden="true"></div>
       <div class="pick" id="pick" aria-hidden="true">Pick up</div>
+      <!-- station track: things to click at the Lab and Comms stops (SPOTS), drawn over the frame -->
+      <svg class="spots" id="spots" aria-label="Things to open at this stop"></svg>
+      <div class="pick" id="spotTip" aria-hidden="true"></div>
     </div>
     <div class="progress" id="bar"></div>
 
+    <!-- station map: jump to any module (only once the station track is in; each jump passes through the airlock card) -->
+    <nav class="map" id="map" aria-label="Station map" hidden>
+      <a href="#node" data-m="node">Node 1</a><a href="#lab" data-m="lab">Lab</a><a href="#comms" data-m="comms">Comms</a><a href="#rhythm" data-m="rhythm">Module 01</a><a href="#cupola" data-m="cupola">Cupola</a>
+    </nav>
     <div class="pk">
       <label><span class="sr">View outside</span><select id="pass" aria-label="View outside the window"></select></label>
       <div class="live" id="live" aria-live="off"></div>
@@ -211,9 +290,58 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
     <div class="cap c-intro" id="c0">
       <span class="placard">Station log · Module 01</span>
       <h1>Keshav Madhusudanan</h1>
-      <p>Electronics and Electrical Engineering at VIT Vellore. This station is my CV: every module holds one thing I've done.</p>
+      <p>Electrical and Electronics Engineering at VIT Vellore. This station is my CV: each module holds part of my work.</p>
       <!-- languages, kept to one quiet line (Keshav: not a main feature). Native script first, like the station's bilingual panel labels -->
       <p class="comms"><span>Crew comms</span> <b>English</b> · <b><span lang="hi">हिन्दी</span> Hindi</b> · <b><span lang="ta">தமிழ்</span> Tamil</b> <em>fluent</em>
+        · <b><span lang="mr">मराठी</span> Marathi <em>conversational</em></b></p>
+    </div>
+
+    <!-- the station track (shown once frames/<res>/st/ is built; see BEATS). Port: DESTINY, the lab: weekend projects, all still in work -->
+    <div class="cap c-mod c-st" id="cLab">
+      <span class="placard">DESTINY · Lab · Weekend projects</span>
+      <h2>Virtual Electronics Lab</h2>
+      <p>An electronics bench in the browser: wire parts on a breadboard, then measure the circuit with an oscilloscope, a function generator, a power supply and a multimeter. Every reading comes from a circuit simulator (modified nodal analysis), so a circuit behaves the way it was built, mistakes included.</p>
+      <dl>
+        <dt>Parts</dt><dd>146, from resistors and TTL logic to microcontroller boards and sensor modules</dd>
+        <dt>Built with</dt><dd>Plain JavaScript, no dependencies</dd>
+        <dt>Status</dt><dd>In progress</dd>
+      </dl>
+      <p class="src"><a href="https://5i3k81207.github.io/virtual-electronics-lab/" target="_blank" rel="noopener">Open the lab<span aria-hidden="true"> ↗</span><span class="sr"> (opens in a new tab)</span></a><span class="by">or click the screen on the bench</span></p>
+    </div>
+    <div class="cap c-mod c-st" id="cMdp">
+      <span class="placard">DESTINY · Lab · In work</span>
+      <h2>Smart irrigation</h2>
+      <p>My multidisciplinary project (MDP) at VIT: a system that waters plants by itself, only when a soil moisture sensor shows the soil is dry.</p>
+      <dl>
+        <dt>Sensing</dt><dd>Soil moisture</dd>
+        <dt>Status</dt><dd>In progress</dd>
+      </dl>
+    </div>
+    <!-- starboard: HARMONY, comms: Model UN (what it shows: thinking on my feet, making a case, negotiating, speaking), the photo wall, languages -->
+    <div class="cap c-mod c-st" id="cMun">
+      <span class="placard">HARMONY · Comms</span>
+      <h2>Model UN</h2>
+      <p>Three conferences, 2019 to 2026: thinking on my feet, making a case clearly, negotiating, and speaking in public.</p>
+      <div class="log">
+        <span class="lh">Logbook</span>
+        <ol class="steps s3">
+          <li><button type="button" data-c="mun-2019" aria-label="2019, delegate of Lebanon, SOCHUM committee, TSS Intra-MUN: view the certificate"><small>2019</small>Lebanon<i><abbr title="Social, Humanitarian and Cultural Committee">SOCHUM</abbr></i></button></li>
+          <li><button type="button" class="top" data-c="mun-2023" aria-label="2023, delegate of Shashi Tharoor, INC, AIPPM committee, TSS Intra-MUN, Special Mention: view the certificates"><small>2023</small>Shashi Tharoor (INC)<i>Special Mention</i></button></li>
+          <li><button type="button" data-c="mun-2026" aria-label="2026, delegate of Ireland, DISEC, Prudencia MUN: view the certificate"><small>2026</small>Ireland<i><abbr title="Disarmament and International Security Committee">DISEC</abbr></i></button></li>
+        </ol>
+        <p>TSS Intra-MUN 2019 and 2023 (the 2023 committee: <abbr title="All India Political Parties Meet">AIPPM</abbr>), Prudencia MUN 2026.</p>
+      </div>
+    </div>
+    <div class="cap c-mod c-st" id="cPhotos">
+      <span class="placard">HARMONY · Photo wall</span>
+      <h2>In session</h2>
+      <p>Prudencia MUN, July 2026, and TSS Intra-MUN, September 2023. Other delegates' faces are blurred.</p>
+      <p class="src"><button type="button" class="lnk" data-c="mun-photos">View the 8 photos</button><span class="by">or click one on the wall</span></p>
+    </div>
+    <div class="cap c-lang c-st" id="cLang">
+      <span class="placard">HARMONY · Crew comms</span>
+      <h2>Languages</h2>
+      <p class="comms"><b>English</b> · <b><span lang="hi">हिन्दी</span> Hindi</b> · <b><span lang="ta">தமிழ்</span> Tamil</b> <em>fluent</em>
         · <b><span lang="mr">मराठी</span> Marathi <em>conversational</em></b></p>
     </div>
 
@@ -257,6 +385,14 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
       </dl>
     </div>
 
+    <!-- the hologram's caption: what's playing, who filmed it, and the original (with sound) one click away -->
+    <div class="cap c-holo" id="c4">
+      <span class="placard">Holo playback · Polyrhythm '23</span>
+      <h2>Naatu Naatu, live</h2>
+      <p>My set at the Kunal's Drum Class students' concert, 2023. Projected here without sound.</p>
+      <p class="src"><a href="https://www.youtube.com/watch?v=eOYmaUpglno" target="_blank" rel="noopener">Watch with sound<span aria-hidden="true"> ↗</span><span class="sr"> (opens YouTube in a new tab)</span></a><span class="by">Video: Kunal's Drum Class</span></p>
+    </div>
+
     <div class="cap c-earth" id="c2">
       <span class="placard">Cupola · looking out to the side</span>
       <h2 id="earthTitle">Below: the view from the station's orbit</h2>
@@ -266,7 +402,11 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
         <button type="button" class="lnk" data-c="sports">View the 7 certificates</button></p>
     </div>
 
+    <!-- between modules: the camera jumps from one flight to the next while this card is opaque (cut beats in BEATS) -->
+    <div class="airlock" id="airlock" aria-hidden="true"><span class="placard" id="alFrom"></span><i></i><b id="alTo"></b><small>Next module</small></div>
     <div class="hint" id="hint"><span>Scroll to board</span><i></i></div>
+    <!-- at a stop: turn and look around (drag works too; this is the keyboard / discoverable way in) -->
+    <button type="button" class="lookbtn" id="lookBtn" aria-pressed="false" hidden><i aria-hidden="true"></i><span>Look around</span></button>
     <div class="load" id="load"><span id="loadTxt">Loading frames</span><b><i id="loadBar"></i></b></div>
   </div>
 </section>
@@ -288,7 +428,7 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
   <div class="in">
     <div>
       <h2>More modules docking soon</h2>
-      <div>Module 01 is live. The next ones are under construction.</div>
+      <div id="footLive">Module 01 is live. The next ones are under construction.</div>
     </div>
     <div>
       Rendered in Blender Cycles at 1080p: one cabin render, eleven Earth passes laid underneath.<br>
@@ -302,27 +442,80 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
 <script>
 {
   // ---------------- settings ----------------
-  const N = 120;
+  // the tour is one timeline over render tracks, in scroll order. st: the station path (node, Destiny lab, Harmony comms, back to the
+  // node), Blender frames 5001+, in frames/<res>/st/; m1: Module 01, Blender frames 1-120, in frames/<res>/ (as since v1).
+  // Global frame g counts st first, then m1: Module 01 frame i (page index, = Blender frame - 1) is g = M1 + i.
+  const TRK = [{ key: 'st', dir: 'st/', n: 0, first: 5001 }, { key: 'm1', dir: '', n: 120, first: 1 }].filter(t => t.n);
+  let N = 0; for (const t of TRK) { t.off = N; N += t.n; }
+  const M1 = TRK.find(t => t.key === 'm1').off;
+  const gOf = bf => { for (const t of TRK) if (bf >= t.first && bf < t.first + t.n) return t.off + bf - t.first; return -1; };   // Blender frame -> g
   // the station cabin is one render with see-through windows; each Earth pass is rendered separately and drawn underneath
   const RES = Math.max(screen.width, screen.height) * Math.min(devicePixelRatio || 1, 2) > 1500 ? '1080' : '720';
   const EXT = '.bin';                                          // frame bundles: .bin here; the Claude artifact copy uses .json
-  const SRC = { cabin: k => `frames/${RES}/cabin_${k}`, earth: id => `frames/${RES}/earth/${id}` };   // + .a.bin / .b.bin
+  const SRC = { cabin: (t, k) => `frames/${RES}/${t.dir}cabin_${k}`, earth: (t, id) => `frames/${RES}/${t.dir}earth/${id}` };   // + .a.bin / .b.bin
   const PASSES = [{"id":"india_day","label":"Western India & the Arabian Sea","kind":"day","utc":"2026-12-03T03:20:00Z","sub":[17.6,76.54]},{"id":"sahara","label":"The Sahara & the Nile","kind":"day","utc":"2026-11-30T07:14:40Z","sub":[19.24,36.23]},{"id":"japan","label":"Southern Japan","kind":"day","utc":"2026-11-30T01:06:20Z","sub":[28.12,138.83]},{"id":"australia","label":"Northern Australia","kind":"day","utc":"2026-11-30T20:56:00Z","sub":[-23.86,150.93]},{"id":"andes","label":"The Amazon & the Andes","kind":"day","utc":"2026-11-30T11:41:00Z","sub":[-17.58,-62.05]},{"id":"mediterranean","label":"Sicily & the Mediterranean","kind":"day","utc":"2026-11-30T08:52:00Z","sub":[31.79,24.85]},{"id":"hawaii","label":"The Pacific around Hawaii","kind":"day","utc":"2026-12-01T18:49:20Z","sub":[15.84,-149.31]},{"id":"americas_night","label":"The Americas at night","kind":"night","utc":"2026-12-04T00:14:00Z","sub":[-19.01,-60.85]},{"id":"europe_night","label":"France & Europe at night","kind":"night","utc":"2026-12-01T17:44:00Z","sub":[38.52,-4.8]},{"id":"eastasia_night","label":"Eastern China at night","kind":"night","utc":"2026-12-02T10:49:40Z","sub":[27.66,109.12]},{"id":"india_night","label":"Central India at night","kind":"night","utc":"2026-12-02T13:59:00Z","sub":[17.3,71.26]}];      // rendered passes: id, label, kind, utc, sub [lat, lon] = the station's ground point at that minute
-  // scroll progress -> frame, with a dwell at each stop: [p0, p1, f0, f1]
-  // stops: 59 = the drums, 79 = the mridangam, 119 = the cupola
-  const SEG = [[0, .06, 0, 0], [.06, .33, 0, 59], [.33, .44, 59, 59], [.44, .56, 59, 85], [.56, .67, 85, 85], [.67, .93, 85, 119], [.93, 1.0001, 119, 119]];
-  const CAPS = [['c0', 0, .08], ['c1', .315, .455], ['c3', .56, .685], ['c2', .905, 1.01]];
+  // ---------------- the tour script: what scrolling does, beat by beat ----------------
+  // Each beat takes `vh` of scrolling (100 = one screen height). With `b`: the camera flies from Blender frame a to b. Without:
+  // it holds on frame a (a stop). `cut`: an airlock card covers the jump between two flights (a and b are neighbouring frames of
+  // different flights, so the swap happens while the card is opaque). `cap`: the caption shown across the beat (it fades in a
+  // little before and out a little after). `id`: a deep link (#lab ...) lands at the start of that beat. `route`: the flight that
+  // leaves Node 1 for that module (clicking its hatch in the node travels along it). `mod`: the module from this beat on (station map).
+  const HAS_ST = TRK.some(t => t.key === 'st');
+  const BEATS = [
+    ...(HAS_ST ? [
+      { a: 5001, vh: 60, cap: 'c0', id: 'node', mod: 'node' },    // arrival in Node 1: who this is
+      { a: 5001, b: 5069, vh: 230, route: 'lab', mod: 'lab' },    // to port, into DESTINY
+      { a: 5069, vh: 90, cap: 'cLab', id: 'lab' },                // the workbench: the Virtual Electronics Lab
+      { a: 5069, b: 5101, vh: 110 },
+      { a: 5101, vh: 90, cap: 'cMdp' },                           // the smart irrigation unit (MDP)
+      { a: 5101, b: 5102, vh: 70, cut: 'a1' },                    // back to the node, then starboard
+      { a: 5102, b: 5132, vh: 110, route: 'comms', mod: 'comms' },  // into HARMONY
+      { a: 5132, vh: 90, cap: 'cMun', id: 'comms' },              // the Model UN table
+      { a: 5132, b: 5168, vh: 130 },
+      { a: 5168, vh: 90, cap: 'cPhotos' },                        // the photo wall
+      { a: 5168, b: 5196, vh: 100 },
+      { a: 5196, vh: 80, cap: 'cLang' },                          // crew comms: languages
+      { a: 5196, b: 5197, vh: 70, cut: 'a2' },                    // back to the node, then forward
+      { a: 5197, b: 60, vh: 340, route: 'rhythm', mod: 'rhythm' },  // through the forward hatch, on into Module 01 (it joins frame 1)
+    ] : [
+      { a: 1, vh: 51, cap: 'c0', mod: 'rhythm' },                 // Module 01 alone (before the station track is built)
+      { a: 1, b: 60, vh: 230 },
+    ]),
+    { a: 60, vh: 94, cap: 'c1', id: 'rhythm', mod: 'rhythm' },    // the drums
+    { a: 60, b: 65, vh: 22 },                                     // the projector stutters on ...
+    { a: 65, b: 81, vh: 200, cap: 'c4', id: 'holo' },            // ... and the hologram plays while the camera drifts past it, slowly
+    { a: 81, b: 86, vh: 22 },
+    { a: 86, vh: 94, cap: 'c3' },                                 // the mridangam
+    { a: 86, b: 120, vh: 221 },
+    { a: 120, vh: 60, cap: 'c2', id: 'cupola', mod: 'cupola' },   // the cupola
+  ].map(B => ({ ...B, ga: gOf(B.a), gb: gOf(B.b ?? B.a) })).filter(B => B.ga >= 0 && B.gb >= 0);
+  const RUN = BEATS.reduce((s, B) => s + B.vh, 0), EDGE = 15 / RUN;   // RUN: vh of scrolling from top to bottom
+  { let acc = 0, mod = ''; for (const B of BEATS) { B.p0 = acc / RUN; acc += B.vh; B.p1 = acc / RUN; mod = B.mod = B.mod || mod; } BEATS.at(-1).p1 = 1.0001; }
+  const SEG = BEATS.map(B => [B.p0, B.p1, B.ga, B.gb]);                // scroll progress -> frame: [p0, p1, g0, g1]
+  const CAPS = BEATS.filter(B => B.cap).map(B => [B.cap, B.p0 ? B.p0 - EDGE : 0, B.p1 + EDGE, B]);
+  for (let i = 1; i < CAPS.length; i++) {                              // neighbours closer than 2 x EDGE: meet halfway, never both on
+    const a = CAPS[i - 1], b = CAPS[i];
+    if (a[2] > b[1]) a[2] = b[1] = (a[3].p1 + b[3].p0) / 2;
+  }
+  const beat = id => BEATS.find(B => B.id === id || B.cap === id);
+  if (HAS_ST) {                                                         // the tour now starts in Node 1, the hub between the modules
+    document.querySelector('.c-intro .comms').remove();                // languages live in HARMONY's crew comms panel
+    document.querySelector('.c-intro .placard').textContent = 'Station log · Node 1';
+    document.getElementById('tour').setAttribute('aria-label', 'Tour of the station');
+    document.getElementById('footLive').textContent = 'Node 1, DESTINY, HARMONY and Module 01 are live. More modules are under construction.';
+  } else document.querySelectorAll('.c-st').forEach(el => el.remove());   // no station track yet: its captions would only be read, never seen
+  document.getElementById('tour').style.height = (RUN + 100) + 'vh';  // + one screen: the sticky stage itself
   // background music per instrument: full volume while the view dwells on it (stop), fading to silence over `fade` of scroll either side.
   // src: an audio file in audio/ that Keshav has the rights to (his own playing, or a licensed royalty-free track; never a commercial
   // recording: hosting one publicly invites a takedown of the whole site). Nothing is shown on screen. Songs never start at 0:00:
   // give `start` (seconds, the main part) or leave it out to start at the middle. A track without src is skipped; with none, no Music button.
   // For reference, the YouTube versions used before 22 Dec: Free Bird 0LwcvjNJTuM from 276 s; Vathapi Ganapathim nDtIiWF0uXQ from the middle.
   const TRACKS = [
-    { key: 'drums', stop: [.33, .44], fade: .1, src: null, start: null },
-    { key: 'mridangam', stop: [.56, .67], fade: .1, src: null, start: null },
-  ].filter(T => T.src);
+    { key: 'drums', at: 'c1', src: null, start: null },
+    { key: 'mridangam', at: 'c3', src: null, start: null },
+  ].filter(T => T.src).map(T => ({ ...T, stop: [beat(T.at).p0, beat(T.at).p1], fade: 85 / RUN }));   // full across the stop, fading over 85 vh
   // laptop screen corners per frame (render space 0..1, image TL TR BR BL) + unoccluded test points (of 5) + facing
-  const LAP = [[0.6058, 0.4846, 0.6548, 0.4823, 0.6555, 0.5329, 0.6053, 0.5338, 4, 0.926], [0.6058, 0.4846, 0.6549, 0.4823, 0.6556, 0.5329, 0.6054, 0.5338, 4, 0.926], [0.606, 0.4845, 0.6552, 0.4822, 0.6558, 0.5328, 0.6056, 0.5338, 4, 0.926], [0.6062, 0.4843, 0.6555, 0.482, 0.6562, 0.5328, 0.6058, 0.5338, 4, 0.926], [0.6066, 0.4842, 0.6561, 0.4817, 0.6568, 0.5327, 0.6062, 0.5337, 4, 0.926], [0.6071, 0.4839, 0.6567, 0.4814, 0.6575, 0.5326, 0.6067, 0.5337, 4, 0.925], [0.6076, 0.4836, 0.6576, 0.481, 0.6583, 0.5325, 0.6072, 0.5337, 4, 0.925], [0.6083, 0.4833, 0.6585, 0.4805, 0.6593, 0.5323, 0.6079, 0.5337, 4, 0.925], [0.609, 0.4829, 0.6596, 0.48, 0.6605, 0.5321, 0.6087, 0.5336, 5, 0.925], [0.6099, 0.4825, 0.6609, 0.4794, 0.6618, 0.5319, 0.6096, 0.5336, 5, 0.925], [0.6108, 0.482, 0.6622, 0.4787, 0.6632, 0.5317, 0.6106, 0.5335, 5, 0.925], [0.6119, 0.4815, 0.6638, 0.4779, 0.6648, 0.5314, 0.6117, 0.5334, 5, 0.925], [0.613, 0.4809, 0.6654, 0.477, 0.6665, 0.531, 0.6129, 0.5333, 5, 0.925], [0.6143, 0.4802, 0.6672, 0.4761, 0.6684, 0.5306, 0.6142, 0.5331, 5, 0.925], [0.6156, 0.4795, 0.6692, 0.4751, 0.6704, 0.5302, 0.6156, 0.533, 5, 0.925], [0.6171, 0.4787, 0.6713, 0.4739, 0.6726, 0.5297, 0.6172, 0.5328, 5, 0.925], [0.6187, 0.4778, 0.6735, 0.4727, 0.675, 0.5291, 0.6188, 0.5326, 5, 0.925], [0.6204, 0.4768, 0.676, 0.4713, 0.6775, 0.5285, 0.6206, 0.5323, 5, 0.925], [0.6223, 0.4758, 0.6785, 0.4698, 0.6802, 0.5278, 0.6226, 0.532, 5, 0.924], [0.6242, 0.4747, 0.6813, 0.4683, 0.6831, 0.5269, 0.6246, 0.5316, 5, 0.924], [0.6263, 0.4735, 0.6842, 0.4665, 0.6862, 0.526, 0.6268, 0.5311, 5, 0.924], [0.6286, 0.4722, 0.6873, 0.4646, 0.6894, 0.525, 0.6292, 0.5306, 5, 0.924], [0.631, 0.4708, 0.6906, 0.4626, 0.6929, 0.5238, 0.6318, 0.53, 5, 0.924], [0.6336, 0.4692, 0.694, 0.4604, 0.6965, 0.5226, 0.6345, 0.5293, 5, 0.924], [0.6363, 0.4676, 0.6977, 0.458, 0.7004, 0.5211, 0.6374, 0.5286, 5, 0.924], [0.6392, 0.4658, 0.7016, 0.4554, 0.7045, 0.5195, 0.6405, 0.5277, 5, 0.923], [0.6423, 0.4638, 0.7057, 0.4526, 0.7089, 0.5177, 0.6437, 0.5266, 5, 0.923], [0.6456, 0.4617, 0.71, 0.4496, 0.7135, 0.5157, 0.6472, 0.5255, 5, 0.923], [0.6491, 0.4594, 0.7146, 0.4463, 0.7183, 0.5135, 0.651, 0.5241, 5, 0.923], [0.6528, 0.4569, 0.7194, 0.4427, 0.7234, 0.511, 0.6549, 0.5226, 5, 0.923], [0.6567, 0.4541, 0.7245, 0.4389, 0.7288, 0.5082, 0.6591, 0.5209, 5, 0.922], [0.6609, 0.4512, 0.7298, 0.4347, 0.7345, 0.5052, 0.6636, 0.519, 5, 0.922], [0.6653, 0.448, 0.7354, 0.4301, 0.7405, 0.5018, 0.6683, 0.5168, 5, 0.922], [0.67, 0.4445, 0.7413, 0.4252, 0.7468, 0.4981, 0.6733, 0.5144, 5, 0.922], [0.675, 0.4406, 0.7475, 0.4199, 0.7534, 0.4939, 0.6786, 0.5117, 5, 0.921], [0.6802, 0.4365, 0.754, 0.4142, 0.7603, 0.4894, 0.6842, 0.5086, 5, 0.921], [0.6856, 0.432, 0.7608, 0.4079, 0.7676, 0.4844, 0.6901, 0.5052, 5, 0.921], [0.6914, 0.4271, 0.7679, 0.4012, 0.7752, 0.4789, 0.6963, 0.5014, 5, 0.921], [0.6974, 0.4218, 0.7752, 0.394, 0.7831, 0.4729, 0.7028, 0.4972, 5, 0.921], [0.7037, 0.4161, 0.7829, 0.3862, 0.7914, 0.4663, 0.7096, 0.4926, 5, 0.92], [0.7103, 0.4099, 0.7908, 0.3778, 0.8, 0.4592, 0.7166, 0.4875, 5, 0.92], [0.717, 0.4032, 0.799, 0.3688, 0.8088, 0.4514, 0.724, 0.4819, 5, 0.92], [0.7241, 0.3961, 0.8075, 0.3592, 0.8179, 0.4431, 0.7316, 0.4759, 5, 0.919], [0.7313, 0.3885, 0.8161, 0.3491, 0.8273, 0.4341, 0.7394, 0.4693, 5, 0.919], [0.7386, 0.3804, 0.8249, 0.3383, 0.8369, 0.4246, 0.7474, 0.4623, 5, 0.919], [0.7461, 0.3719, 0.8338, 0.327, 0.8466, 0.4145, 0.7555, 0.4548, 5, 0.919], [0.7537, 0.3629, 0.8428, 0.3152, 0.8564, 0.4038, 0.7637, 0.4468, 5, 0.918], [0.7612, 0.3536, 0.8518, 0.303, 0.8662, 0.3928, 0.7719, 0.4385, 5, 0.918], [0.7687, 0.3441, 0.8607, 0.2905, 0.8759, 0.3814, 0.7801, 0.4299, 5, 0.918], [0.776, 0.3344, 0.8694, 0.2779, 0.8854, 0.3697, 0.7881, 0.4211, 5, 0.918], [0.7831, 0.3247, 0.8778, 0.2652, 0.8946, 0.3581, 0.7959, 0.4122, 5, 0.918], [0.7899, 0.3152, 0.8858, 0.2528, 0.9034, 0.3466, 0.8033, 0.4034, 5, 0.917], [0.7962, 0.3059, 0.8933, 0.2408, 0.9116, 0.3354, 0.8102, 0.3949, 5, 0.917], [0.802, 0.2973, 0.9002, 0.2296, 0.9192, 0.325, 0.8166, 0.3868, 5, 0.917], [0.8072, 0.2893, 0.9063, 0.2194, 0.9259, 0.3154, 0.8222, 0.3795, 5, 0.917], [0.8116, 0.2824, 0.9116, 0.2104, 0.9317, 0.307, 0.8271, 0.373, 5, 0.917], [0.8152, 0.2767, 0.9158, 0.203, 0.9364, 0.3001, 0.831, 0.3677, 5, 0.917], [0.8178, 0.2724, 0.919, 0.1975, 0.9399, 0.2949, 0.8339, 0.3637, 5, 0.917], [0.8194, 0.2698, 0.9209, 0.1941, 0.942, 0.2917, 0.8357, 0.3612, 5, 0.917], [0.82, 0.2689, 0.9216, 0.1929, 0.9428, 0.2905, 0.8363, 0.3603, 5, 0.917], [0.818, 0.2732, 0.9194, 0.1982, 0.9403, 0.2958, 0.8341, 0.3646, 5, 0.917], [0.8122, 0.2853, 0.9131, 0.213, 0.9335, 0.3106, 0.8278, 0.3768, 5, 0.918], [0.8034, 0.3034, 0.9036, 0.2351, 0.923, 0.3327, 0.8182, 0.395, 5, 0.919], [0.7923, 0.3255, 0.8918, 0.2621, 0.91, 0.3598, 0.8061, 0.4173, 5, 0.921], [0.7799, 0.3497, 0.8786, 0.2917, 0.8956, 0.3895, 0.7925, 0.4417, 5, 0.923], [0.7668, 0.3746, 0.865, 0.3221, 0.8806, 0.4202, 0.7783, 0.467, 5, 0.926], [0.7539, 0.3993, 0.8515, 0.3522, 0.8658, 0.4507, 0.7642, 0.4921, 5, 0.929], [0.7416, 0.4233, 0.8388, 0.3814, 0.8519, 0.4804, 0.7508, 0.5167, 5, 0.933], [0.7302, 0.4465, 0.8273, 0.4095, 0.8392, 0.5091, 0.7384, 0.5406, 5, 0.937], [0.72, 0.469, 0.8171, 0.4366, 0.828, 0.5371, 0.7272, 0.564, 5, 0.941], [0.7111, 0.491, 0.8083, 0.463, 0.8183, 0.5643, 0.7175, 0.587, 5, 0.946], [0.7036, 0.5129, 0.8011, 0.4888, 0.8103, 0.5913, 0.7091, 0.61, 5, 0.951], [0.6974, 0.5348, 0.7953, 0.5144, 0.8038, 0.6181, 0.7022, 0.6331, 5, 0.956], [0.6924, 0.5569, 0.791, 0.5399, 0.7989, 0.6451, 0.6967, 0.6566, 5, 0.962], [0.6887, 0.5793, 0.7881, 0.5656, 0.7955, 0.6724, 0.6925, 0.6806, 4, 0.967], [0.6862, 0.6022, 0.7866, 0.5915, 0.7935, 0.7002, 0.6895, 0.7052, 3, 0.972], [0.6848, 0.6256, 0.7864, 0.6177, 0.793, 0.7284, 0.6877, 0.7305, 3, 0.977], [0.6844, 0.6493, 0.7875, 0.6442, 0.7939, 0.7572, 0.6871, 0.7565, 3, 0.981], [0.6852, 0.6734, 0.7899, 0.6708, 0.7963, 0.7866, 0.6876, 0.7831, 3, 0.985], [0.687, 0.6978, 0.7938, 0.6976, 0.8002, 0.8165, 0.6893, 0.8103, 3, 0.988], [0.6899, 0.7222, 0.7993, 0.7244, 0.8058, 0.8469, 0.6921, 0.838, 3, 0.991], [0.6941, 0.7465, 0.8065, 0.751, 0.8133, 0.8778, 0.6963, 0.8662, 3, 0.993], [0.6995, 0.7706, 0.8158, 0.7774, 0.8231, 0.9092, 0.7019, 0.8948, 3, 0.994], [0.7067, 0.7947, 0.8278, 0.8038, 0.8358, 0.9419, 0.7094, 0.9246, 4, 0.995], [0.7162, 0.8201, 0.8435, 0.8317, 0.8525, 0.9777, 0.7193, 0.957, 4, 0.994], [0.7283, 0.847, 0.8634, 0.8615, 0.8739, 1.0174, 0.732, 0.9927, 4, 0.993], [0.7434, 0.8759, 0.8881, 0.8937, 0.9007, 1.062, 0.748, 1.0323, 4, 0.99], [0.7619, 0.9071, 0.9187, 0.9288, 0.9342, 1.1124, 0.7679, 1.0768, 5, 0.984], [0.7846, 0.941, 0.9563, 0.9675, 0.9756, 1.1702, 0.7924, 1.1269, 5, 0.977], [0.812, 0.978, 1.0022, 1.0104, 1.0271, 1.2369, 0.8225, 1.1839, 5, 0.966], [0.8452, 1.0186, 1.0584, 1.0584, 1.0909, 1.3148, 0.8593, 1.249, 5, 0.951], [0.885, 1.0629, 1.127, 1.1121, 1.1704, 1.4062, 0.9043, 1.3237, 5, 0.933], [0.9327, 1.1112, 1.2105, 1.1722, 1.2696, 1.5144, 0.9591, 1.4093, 5, 0.909], [0.9892, 1.163, 1.3117, 1.2392, 1.3933, 1.6426, 1.0257, 1.5069, 5, 0.882], [1.055, 1.2174, 1.4332, 1.3126, 1.5472, 1.7937, 1.1055, 1.617, 5, 0.851], [1.1299, 1.2723, 1.5759, 1.3908, 1.7363, 1.9698, 1.1994, 1.7383, 5, 0.817], [1.2117, 1.3242, 1.7377, 1.4699, 1.9625, 2.1685, 1.306, 1.8662, 5, 0.783], [1.3, 1.3674, 1.9203, 1.5431, 2.2349, 2.388, 1.4266, 1.9955, 5, 0.749], [1.3953, 1.3984, 2.1273, 1.6066, 2.5689, 2.6318, 1.5636, 2.1238, 5, 0.716], [1.4971, 1.4149, 2.3611, 1.6563, 2.9831, 2.9048, 1.7191, 2.2485, 5, 0.684], [1.6049, 1.4146, 2.6241, 1.6886, 3.505, 3.2151, 1.8952, 2.3671, 5, 0.653], [1.7181, 1.3963, 2.9193, 1.6998, 4.1771, 3.5767, 2.0947, 2.4778, 5, 0.622], [1.8366, 1.3591, 3.2513, 1.6866, 5.0705, 4.015, 2.3215, 2.5791, 5, 0.592], [1.9604, 1.3033, 3.6263, 1.6463, 6.3141, 4.5786, 2.5812, 2.6712, 5, 0.562], [2.0901, 1.2295, 4.0542, 1.5765, 8.1687, 5.369, 2.8824, 2.7554, 5, 0.532], [2.227, 1.1391, 4.5499, 1.4751, 11.2528, 6.63, 3.2378, 2.8351, 5, 0.502], [2.373, 1.0334, 5.136, 1.3391, 17.4626, 9.1118, 3.6674, 2.916, 5, 0.473], [2.5306, 0.9137, 5.8473, 1.1638, 36.7519, 16.7525, 4.202, 3.0067, 5, 0.444], [2.703, 0.7811, 6.7372, 0.9407, -620.4124, -243.193, 4.8915, 3.12, 5, 0.415], [2.8934, 0.6363, 7.8907, 0.655, -34.0172, -11.2551, 5.8199, 3.276, 5, 0.387], [3.1055, 0.4795, 9.4482, 0.2798, -17.79, -4.8571, 7.1383, 3.5084, 5, 0.361], [3.3421, 0.3112, 11.6564, -0.2345, -12.198, -2.6713, 9.1453, 3.881, 5, 0.336], [3.6047, 0.132, 14.9848, -0.9853, -9.3907, -1.5898, 12.5191, 4.5354, 5, 0.312], [3.8921, -0.0563, 20.4357, -2.1832, -7.7286, -0.962, 19.1793, 5.8686, 5, 0.291], [4.1981, -0.2497, 30.5435, -4.3643, -6.6567, -0.5664, 37.412, 9.5872, 5, 0.272], [4.5099, -0.4408, 53.8566, -9.34, -5.936, -0.3068, 229.6142, 49.1163, 5, 0.256], [4.8059, -0.6179, 145.6989, -28.8402, -5.4489, -0.1353, -70.331, -12.6411, 5, 0.243], [5.056, -0.7649, -517.3749, 111.7365, -5.1323, -0.0261, -35.4171, -5.4728, 5, 0.234], [5.2262, -0.8638, -134.6537, 30.5737, -4.9525, 0.035, -27.0172, -3.7547, 5, 0.228], [5.2872, -0.899, -107.4384, 24.799, -4.8939, 0.0548, -24.9853, -3.3402, 5, 0.226]];
+  const LAP = [[0.6058, 0.4846, 0.6548, 0.4823, 0.6555, 0.5329, 0.6053, 0.5338, 4, 0.926], [0.6058, 0.4846, 0.6549, 0.4823, 0.6556, 0.5329, 0.6054, 0.5338, 4, 0.926], [0.606, 0.4845, 0.6552, 0.4822, 0.6558, 0.5328, 0.6056, 0.5338, 4, 0.926], [0.6062, 0.4843, 0.6555, 0.482, 0.6562, 0.5328, 0.6058, 0.5338, 4, 0.926], [0.6066, 0.4842, 0.6561, 0.4817, 0.6568, 0.5327, 0.6062, 0.5337, 4, 0.926], [0.6071, 0.4839, 0.6567, 0.4814, 0.6575, 0.5326, 0.6067, 0.5337, 4, 0.925], [0.6076, 0.4836, 0.6576, 0.481, 0.6583, 0.5325, 0.6072, 0.5337, 4, 0.925], [0.6083, 0.4833, 0.6585, 0.4805, 0.6593, 0.5323, 0.6079, 0.5337, 4, 0.925], [0.609, 0.4829, 0.6596, 0.48, 0.6605, 0.5321, 0.6087, 0.5336, 5, 0.925], [0.6099, 0.4825, 0.6609, 0.4794, 0.6618, 0.5319, 0.6096, 0.5336, 5, 0.925], [0.6108, 0.482, 0.6622, 0.4787, 0.6632, 0.5317, 0.6106, 0.5335, 5, 0.925], [0.6119, 0.4815, 0.6638, 0.4779, 0.6648, 0.5314, 0.6117, 0.5334, 5, 0.925], [0.613, 0.4809, 0.6654, 0.477, 0.6665, 0.531, 0.6129, 0.5333, 5, 0.925], [0.6143, 0.4802, 0.6672, 0.4761, 0.6684, 0.5306, 0.6142, 0.5331, 5, 0.925], [0.6156, 0.4795, 0.6692, 0.4751, 0.6704, 0.5302, 0.6156, 0.533, 5, 0.925], [0.6171, 0.4787, 0.6713, 0.4739, 0.6726, 0.5297, 0.6172, 0.5328, 5, 0.925], [0.6187, 0.4778, 0.6735, 0.4727, 0.675, 0.5291, 0.6188, 0.5326, 5, 0.925], [0.6204, 0.4768, 0.676, 0.4713, 0.6775, 0.5285, 0.6206, 0.5323, 5, 0.925], [0.6223, 0.4758, 0.6785, 0.4698, 0.6802, 0.5278, 0.6226, 0.532, 5, 0.924], [0.6242, 0.4747, 0.6813, 0.4683, 0.6831, 0.5269, 0.6246, 0.5316, 5, 0.924], [0.6263, 0.4735, 0.6842, 0.4665, 0.6862, 0.526, 0.6268, 0.5311, 5, 0.924], [0.6286, 0.4722, 0.6873, 0.4646, 0.6894, 0.525, 0.6292, 0.5306, 5, 0.924], [0.631, 0.4708, 0.6906, 0.4626, 0.6929, 0.5238, 0.6318, 0.53, 5, 0.924], [0.6336, 0.4692, 0.694, 0.4604, 0.6965, 0.5226, 0.6345, 0.5293, 5, 0.924], [0.6363, 0.4676, 0.6977, 0.458, 0.7004, 0.5211, 0.6374, 0.5286, 5, 0.924], [0.6392, 0.4658, 0.7016, 0.4554, 0.7045, 0.5195, 0.6405, 0.5277, 5, 0.923], [0.6423, 0.4638, 0.7057, 0.4526, 0.7089, 0.5177, 0.6437, 0.5266, 5, 0.923], [0.6456, 0.4617, 0.71, 0.4496, 0.7135, 0.5157, 0.6472, 0.5255, 5, 0.923], [0.6491, 0.4594, 0.7146, 0.4463, 0.7183, 0.5135, 0.651, 0.5241, 5, 0.923], [0.6528, 0.4569, 0.7194, 0.4427, 0.7234, 0.511, 0.6549, 0.5226, 5, 0.923], [0.6567, 0.4541, 0.7245, 0.4389, 0.7288, 0.5082, 0.6591, 0.5209, 5, 0.922], [0.6609, 0.4512, 0.7298, 0.4347, 0.7345, 0.5052, 0.6636, 0.519, 5, 0.922], [0.6653, 0.448, 0.7354, 0.4301, 0.7405, 0.5018, 0.6683, 0.5168, 5, 0.922], [0.67, 0.4445, 0.7413, 0.4252, 0.7468, 0.4981, 0.6733, 0.5144, 5, 0.922], [0.675, 0.4406, 0.7475, 0.4199, 0.7534, 0.4939, 0.6786, 0.5117, 5, 0.921], [0.6802, 0.4365, 0.754, 0.4142, 0.7603, 0.4894, 0.6842, 0.5086, 5, 0.921], [0.6856, 0.432, 0.7608, 0.4079, 0.7676, 0.4844, 0.6901, 0.5052, 5, 0.921], [0.6914, 0.4271, 0.7679, 0.4012, 0.7752, 0.4789, 0.6963, 0.5014, 5, 0.921], [0.6974, 0.4218, 0.7752, 0.394, 0.7831, 0.4729, 0.7028, 0.4972, 5, 0.921], [0.7037, 0.4161, 0.7829, 0.3862, 0.7914, 0.4663, 0.7096, 0.4926, 5, 0.92], [0.7103, 0.4099, 0.7908, 0.3778, 0.8, 0.4592, 0.7166, 0.4875, 5, 0.92], [0.717, 0.4032, 0.799, 0.3688, 0.8088, 0.4514, 0.724, 0.4819, 5, 0.92], [0.7241, 0.3961, 0.8075, 0.3592, 0.8179, 0.4431, 0.7316, 0.4759, 5, 0.919], [0.7313, 0.3885, 0.8161, 0.3491, 0.8273, 0.4341, 0.7394, 0.4693, 5, 0.919], [0.7386, 0.3804, 0.8249, 0.3383, 0.8369, 0.4246, 0.7474, 0.4623, 5, 0.919], [0.7461, 0.3719, 0.8338, 0.327, 0.8466, 0.4145, 0.7555, 0.4548, 5, 0.919], [0.7537, 0.3629, 0.8428, 0.3152, 0.8564, 0.4038, 0.7637, 0.4468, 5, 0.918], [0.7612, 0.3536, 0.8518, 0.303, 0.8662, 0.3928, 0.7719, 0.4385, 5, 0.918], [0.7687, 0.3441, 0.8607, 0.2905, 0.8759, 0.3814, 0.7801, 0.4299, 5, 0.918], [0.776, 0.3344, 0.8694, 0.2779, 0.8854, 0.3697, 0.7881, 0.4211, 5, 0.918], [0.7831, 0.3247, 0.8778, 0.2652, 0.8946, 0.3581, 0.7959, 0.4122, 5, 0.918], [0.7899, 0.3152, 0.8858, 0.2528, 0.9034, 0.3466, 0.8033, 0.4034, 5, 0.917], [0.7962, 0.3059, 0.8933, 0.2408, 0.9116, 0.3354, 0.8102, 0.3949, 5, 0.917], [0.802, 0.2973, 0.9002, 0.2296, 0.9192, 0.325, 0.8166, 0.3868, 5, 0.917], [0.8072, 0.2893, 0.9063, 0.2194, 0.9259, 0.3154, 0.8222, 0.3795, 5, 0.917], [0.8116, 0.2824, 0.9116, 0.2104, 0.9317, 0.307, 0.8271, 0.373, 5, 0.917], [0.8152, 0.2767, 0.9158, 0.203, 0.9364, 0.3001, 0.831, 0.3677, 5, 0.917], [0.8178, 0.2724, 0.919, 0.1975, 0.9399, 0.2949, 0.8339, 0.3637, 5, 0.917], [0.8194, 0.2698, 0.9209, 0.1941, 0.942, 0.2917, 0.8357, 0.3612, 5, 0.917], [0.82, 0.2689, 0.9216, 0.1929, 0.9428, 0.2905, 0.8363, 0.3603, 5, 0.917], [0.8132, 0.2824, 0.9137, 0.2083, 0.9347, 0.3055, 0.8293, 0.3736, 5, 0.918], [0.7958, 0.317, 0.894, 0.2476, 0.9143, 0.3438, 0.8115, 0.4075, 5, 0.921], [0.7734, 0.3619, 0.8689, 0.2987, 0.8883, 0.3941, 0.7883, 0.4521, 5, 0.926], [0.7506, 0.4078, 0.844, 0.3511, 0.8622, 0.4462, 0.7646, 0.498, 5, 0.932], [0.7311, 0.4484, 0.8232, 0.398, 0.8401, 0.4934, 0.744, 0.5392, 5, 0.939], [0.7169, 0.4809, 0.8085, 0.4365, 0.824, 0.5328, 0.7285, 0.5726, 5, 0.946], [0.7088, 0.5058, 0.8008, 0.4671, 0.8148, 0.5648, 0.7192, 0.5987, 5, 0.953], [0.7065, 0.5263, 0.7994, 0.4931, 0.8119, 0.5924, 0.7156, 0.6206, 5, 0.961], [0.7058, 0.5457, 0.7996, 0.5178, 0.8108, 0.6187, 0.7137, 0.6414, 5, 0.967], [0.7051, 0.564, 0.7998, 0.5411, 0.8097, 0.6434, 0.7118, 0.661, 5, 0.973], [0.7044, 0.5809, 0.7999, 0.5626, 0.8086, 0.6663, 0.7101, 0.679, 5, 0.978], [0.7038, 0.5961, 0.8001, 0.5819, 0.8077, 0.6868, 0.7085, 0.6953, 5, 0.983], [0.7035, 0.6092, 0.8007, 0.5987, 0.8073, 0.7048, 0.7073, 0.7095, 5, 0.986], [0.7035, 0.6202, 0.8017, 0.6128, 0.8075, 0.7202, 0.7066, 0.7215, 5, 0.989], [0.704, 0.6287, 0.8033, 0.6239, 0.8084, 0.7326, 0.7065, 0.7312, 4, 0.99], [0.705, 0.6347, 0.8057, 0.6321, 0.8104, 0.7422, 0.707, 0.7386, 4, 0.991], [0.7066, 0.6402, 0.8089, 0.6395, 0.8132, 0.7513, 0.7082, 0.7456, 4, 0.992], [0.7089, 0.6458, 0.8129, 0.6469, 0.8169, 0.7606, 0.71, 0.7528, 4, 0.993], [0.711, 0.6545, 0.8171, 0.6573, 0.8209, 0.7733, 0.7119, 0.7636, 4, 0.994], [0.7117, 0.6713, 0.8199, 0.6757, 0.824, 0.7944, 0.7126, 0.7829, 4, 0.995], [0.7113, 0.6944, 0.8219, 0.7003, 0.8263, 0.8223, 0.7122, 0.8091, 4, 0.995], [0.7104, 0.7223, 0.8239, 0.7296, 0.8291, 0.8557, 0.7117, 0.8408, 4, 0.996], [0.7103, 0.7534, 0.8272, 0.7621, 0.8333, 0.8933, 0.712, 0.8767, 4, 0.996], [0.7122, 0.7862, 0.8336, 0.7964, 0.841, 0.9341, 0.7145, 0.9155, 4, 0.995], [0.7178, 0.8185, 0.8451, 0.8305, 0.854, 0.9765, 0.7207, 0.9553, 4, 0.995], [0.7283, 0.847, 0.8634, 0.8615, 0.8739, 1.0174, 0.732, 0.9927, 4, 0.993], [0.7434, 0.8759, 0.8881, 0.8937, 0.9007, 1.062, 0.748, 1.0323, 4, 0.99], [0.7619, 0.9071, 0.9187, 0.9288, 0.9342, 1.1124, 0.7679, 1.0768, 5, 0.984], [0.7846, 0.941, 0.9563, 0.9675, 0.9756, 1.1702, 0.7924, 1.1269, 5, 0.977], [0.812, 0.978, 1.0022, 1.0104, 1.0271, 1.2369, 0.8225, 1.1839, 5, 0.966], [0.8452, 1.0186, 1.0584, 1.0584, 1.0909, 1.3148, 0.8593, 1.249, 5, 0.951], [0.885, 1.0629, 1.127, 1.1121, 1.1704, 1.4062, 0.9043, 1.3237, 5, 0.933], [0.9327, 1.1112, 1.2105, 1.1722, 1.2696, 1.5144, 0.9591, 1.4093, 5, 0.909], [0.9892, 1.163, 1.3117, 1.2392, 1.3933, 1.6426, 1.0257, 1.5069, 5, 0.882], [1.055, 1.2174, 1.4332, 1.3126, 1.5472, 1.7937, 1.1055, 1.617, 5, 0.851], [1.1299, 1.2723, 1.5759, 1.3908, 1.7363, 1.9698, 1.1994, 1.7383, 5, 0.817], [1.2117, 1.3242, 1.7377, 1.4699, 1.9625, 2.1685, 1.306, 1.8662, 5, 0.783], [1.3, 1.3674, 1.9203, 1.5431, 2.2349, 2.388, 1.4266, 1.9955, 5, 0.749], [1.3953, 1.3984, 2.1273, 1.6066, 2.5689, 2.6318, 1.5636, 2.1238, 5, 0.716], [1.4971, 1.4149, 2.3611, 1.6563, 2.9831, 2.9048, 1.7191, 2.2485, 5, 0.684], [1.6049, 1.4146, 2.6241, 1.6886, 3.505, 3.2151, 1.8952, 2.3671, 5, 0.653], [1.7181, 1.3963, 2.9193, 1.6998, 4.1771, 3.5767, 2.0947, 2.4778, 5, 0.622], [1.8366, 1.3591, 3.2513, 1.6866, 5.0705, 4.015, 2.3215, 2.5791, 5, 0.592], [1.9604, 1.3033, 3.6263, 1.6463, 6.3141, 4.5786, 2.5812, 2.6712, 5, 0.562], [2.0901, 1.2295, 4.0542, 1.5765, 8.1687, 5.369, 2.8824, 2.7554, 5, 0.532], [2.227, 1.1391, 4.5499, 1.4751, 11.2528, 6.63, 3.2378, 2.8351, 5, 0.502], [2.373, 1.0334, 5.136, 1.3391, 17.4626, 9.1118, 3.6674, 2.916, 5, 0.473], [2.5306, 0.9137, 5.8473, 1.1638, 36.7519, 16.7525, 4.202, 3.0067, 5, 0.444], [2.703, 0.7811, 6.7372, 0.9407, -620.4124, -243.193, 4.8915, 3.12, 5, 0.415], [2.8934, 0.6363, 7.8907, 0.655, -34.0172, -11.2551, 5.8199, 3.276, 5, 0.387], [3.1055, 0.4795, 9.4482, 0.2798, -17.79, -4.8571, 7.1383, 3.5084, 5, 0.361], [3.3421, 0.3112, 11.6564, -0.2345, -12.198, -2.6713, 9.1453, 3.881, 5, 0.336], [3.6047, 0.132, 14.9848, -0.9853, -9.3907, -1.5898, 12.5191, 4.5354, 5, 0.312], [3.8921, -0.0563, 20.4357, -2.1832, -7.7286, -0.962, 19.1793, 5.8686, 5, 0.291], [4.1981, -0.2497, 30.5435, -4.3643, -6.6567, -0.5664, 37.412, 9.5872, 5, 0.272], [4.5099, -0.4408, 53.8566, -9.34, -5.936, -0.3068, 229.6142, 49.1163, 5, 0.256], [4.8059, -0.6179, 145.6989, -28.8402, -5.4489, -0.1353, -70.331, -12.6411, 5, 0.243], [5.056, -0.7649, -517.3749, 111.7365, -5.1323, -0.0261, -35.4171, -5.4728, 5, 0.234], [5.2262, -0.8638, -134.6537, 30.5737, -4.9525, 0.035, -27.0172, -3.7547, 5, 0.228], [5.2872, -0.899, -107.4384, 24.799, -4.8939, 0.0548, -24.9853, -3.3402, 5, 0.226]];
   const PAGE = [379 / 1024, 80 / 645, 765 / 1024, 627 / 645];  // where the certificate page sits inside the screen image
 
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage');
@@ -391,48 +584,63 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
     frames.forEach(([i, bytes]) => {
       const u = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
       const im = new Image(); im.decoding = 'async';
-      im.onload = () => { L.ok[i] = 1; L.n++; if (L === on.earth || L === on.cabin) shown = -1; };
+      im.onload = () => { L.ok[i] = 1; L.n++; if (L.live) shown = -1; };
       im.src = u; L.im[i] = im; L.urls.push(u);
     });
   }
-  function layer(key, base) {
+  function layer(key, base, n) {                                 // a layer of one track; get('a') / get('b') fetch its bundles once
     if (cache[key]) return cache[key];
-    const L = cache[key] = { im: new Array(N), ok: new Uint8Array(N), n: 0, bytes: {}, urls: [] };
-    fetchBundle(L, base + '.a' + EXT).then(() => fetchBundle(L, base + '.b' + EXT)).catch(e => console.error(e));
+    const L = cache[key] = { im: new Array(n), ok: new Uint8Array(n), n: 0, len: n, bytes: {}, urls: [], p: {}, live: false };
+    L.get = part => L.p[part] || (L.p[part] = fetchBundle(L, base + '.' + part + EXT).catch(e => console.error(e)));
     return L;
   }
   function drop(key) { cache[key].urls.forEach(u => URL.revokeObjectURL(u)); delete cache[key]; }
-  const on = { earth: null, cabin: null, pass: null };
+  const on = { pass: null };
+  let loadRun = 0;
+  async function loadTracks(run) {                               // every 4th frame of each track in tour order first, then the rest
+    for (const part of ['a', 'b']) for (const t of TRK) {
+      if (run !== loadRun) return;
+      await Promise.all([t.cabin.get(part), t.earth.get(part)]);
+    }
+  }
   function show(pass) {
     on.pass = pass;
-    on.cabin = layer('cabin_' + pass.kind, SRC.cabin(pass.kind));
-    on.earth = layer('earth_' + pass.id, SRC.earth(pass.id));
-    for (const k in cache) if (k.startsWith('earth_') && cache[k] !== on.earth) drop(k);   // let old passes go
-    shown = -1;
+    for (const t of TRK) {
+      t.cabin = layer(`${t.key}/cabin_${pass.kind}`, SRC.cabin(t, pass.kind), t.n);
+      t.earth = layer(`${t.key}/earth_${pass.id}`, SRC.earth(t, pass.id), t.n);
+    }
+    const live = new Set(TRK.flatMap(t => [t.cabin, t.earth]));
+    for (const k in cache) { cache[k].live = live.has(cache[k]); if (k.includes('/earth_') && !cache[k].live) drop(k); }   // let old passes go
+    loadTracks(++loadRun); shown = -1;
   }
+  function loc(g) { for (const t of TRK) if (g < t.off + t.n) return [t, g - t.off]; return [TRK[TRK.length - 1], TRK[TRK.length - 1].n - 1]; }
 
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2);
     cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientHeight * d); shown = -1;
+    hc.width = cv.width; hc.height = cv.height; holo.mf = -1;
+    lc.width = cv.width; lc.height = cv.height; if (lk.active) lookDraw();
+    cc.width = cv.width; cc.height = cv.height;
   }
   const ro = new ResizeObserver(size); ro.observe(cv);
-  function nearest(i) {
-    if (!on.earth) return -1;
-    for (let k = 0; k < N; k++) for (const j of [i - k, i + k]) if (j >= 0 && j < N && on.earth.ok[j] && on.cabin.ok[j]) return j;
+  function nearest(g) {
+    if (!on.pass) return -1;
+    const okAt = j => { const [t, i] = loc(j); return t.earth.ok[i] && t.cabin.ok[i]; };
+    for (let k = 0; k < N; k++) for (const j of [g - k, g + k]) if (j >= 0 && j < N && okAt(j)) return j;
     return -1;
   }
-  function draw(i) {
-    const W = cv.width, H = cv.height;
-    for (const im of [on.earth.im[i], on.cabin.im[i]]) {
+  function draw(g) {
+    const W = cv.width, H = cv.height, [t, i] = loc(g);
+    for (const im of [t.earth.im[i], t.cabin.im[i]]) {
       const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
       ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
     }
   }
   function loading() {
-    if (!on.earth) return;
-    const n = on.earth.n + on.cabin.n, done = n >= 2 * N;
-    let f = 0;                                                 // the bar follows bytes over the four bundles; the label counts decoded frames
-    for (const L of [on.earth, on.cabin]) for (const u in L.bytes) f += L.bytes[u][0] / L.bytes[u][1] / 4;
+    if (!on.pass) return;
+    const Ls = TRK.flatMap(t => [t.earth, t.cabin]), n = Ls.reduce((a, L) => a + L.n, 0), done = n >= 2 * N;
+    let f = 0;                                                 // the bar follows bytes over the bundles (4 per track); the label counts decoded frames
+    for (const L of Ls) for (const u in L.bytes) f += L.bytes[u][0] / L.bytes[u][1] / (4 * TRK.length);
     document.getElementById('loadBar').style.width = (done ? 100 : Math.min(99, f * 100)) + '%';
     document.getElementById('loadTxt').textContent = done ? '' : n ? `Loading frames ${Math.round(n / 2)}/${N}` : 'Loading frames';
     document.getElementById('load').style.opacity = done ? 0 : 1;
@@ -478,10 +686,10 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
       for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
     }
     const [a, c2, e, bb, d, f, g, hh] = b.map((v, i) => v / A[i][i]);
-    return { css: `matrix3d(${a},${bb},0,${g},${c2},${d},0,${hh},0,0,1,0,${e},${f},0,1)`, map: (x, y) => { const z = g * x + hh * y + 1; return [(a * x + c2 * y + e) / z, (bb * x + d * y + f) / z]; } };
+    return { m: [a, c2, e, bb, d, f, g, hh], css: `matrix3d(${a},${bb},0,${g},${c2},${d},0,${hh},0,0,1,0,${e},${f},0,1)`, map: (x, y) => { const z = g * x + hh * y + 1; return [(a * x + c2 * y + e) / z, (bb * x + d * y + f) / z]; } };
   }
   function lapQuad(fr) {
-    const i = Math.max(0, Math.min(N - 2, Math.floor(fr))), t = Math.min(1, Math.max(0, fr - i)), A = LAP[i], B = LAP[i + 1];
+    const i = Math.max(0, Math.min(LAP.length - 2, Math.floor(fr))), t = Math.min(1, Math.max(0, fr - i)), A = LAP[i], B = LAP[i + 1];
     const W = stage.clientWidth, H = stage.clientHeight, s = Math.max(W / 1280, H / 720), ox = (W - 1280 * s) / 2, oy = (H - 720 * s) / 2, q = [];
     for (let k = 0; k < 4; k++) q.push([ox + (A[2 * k] + (B[2 * k] - A[2 * k]) * t) * 1280 * s, oy + (A[2 * k + 1] + (B[2 * k + 1] - A[2 * k + 1]) * t) * 720 * s]);
     return { q, vis: Math.min(A[8], B[8]) };
@@ -491,31 +699,661 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
     return [M.map(PAGE[0], PAGE[1]), M.map(PAGE[2], PAGE[1]), M.map(PAGE[2], PAGE[3]), M.map(PAGE[0], PAGE[3])];
   }
   function placeHot() {
-    const { q, vis } = lapQuad(cur), W = stage.clientWidth, H = stage.clientHeight;
-    const on = vis === 5 && !holding && q.every(([x, y]) => x > -10 && x < W + 10 && y > -10 && y < H + 10) && cur > 30 && cur < 90;
+    const L = lapQuad(cur - M1), q = L.q.map(lookMap), vis = q.every(Boolean) ? L.vis : 0, W = stage.clientWidth, H = stage.clientHeight;
+    if (!vis) for (let k = 0; k < 4; k++) q[k] = L.q[k];
+    const on = vis === 5 && !holding && q.every(([x, y]) => x > -10 && x < W + 10 && y > -10 && y < H + 10) && cur - M1 > 30 && cur - M1 < 90;
     hot.style.transform = toMatrix3d(1000, 1000, q).css; hot.classList.toggle('on', on); hot.tabIndex = on ? 0 : -1;
     glint.style.transform = `translate(${q[1][0] * .85 + q[3][0] * .15}px,${q[1][1] * .85 + q[3][1] * .15}px)`; glint.classList.toggle('on', on);
     pick.style.left = ((q[2][0] + q[3][0]) / 2) + 'px'; pick.style.top = (Math.max(q[2][1], q[3][1]) + 12) + 'px';
     if (!on) pick.classList.remove('on');
+    if (!holding && lapTip.hidden !== !on) lapTip.hidden = !on;   // "click the laptop" only while the laptop is on screen (not on a phone)
   }
+  const lapTip = document.querySelector('#c1 .tip');
   hot.addEventListener('pointerenter', () => pick.classList.add('on'));
   hot.addEventListener('pointerleave', () => pick.classList.remove('on'));
   hot.addEventListener('focus', () => pick.classList.add('on'));
   hot.addEventListener('blur', () => pick.classList.remove('on'));
 
+  // ---------------- hotspots on the station track: what to click at the Lab and Comms stops ----------------
+  // Per spot: its Blender stop frame, where it shows in that frame (render space 0..1, TL TR BR BL; from scripts/export_spots.py),
+  // and what it opens: a page (href) or a lightbox set (cert, starting at item i). Live only while the view rests on its stop
+  // (and turned with the view when looking around). Where two overlap, the later one in the list is on top.
+  const SPOTS = [
+    {"id": "node-destiny", "bf": 5001, "q": [0.1939, 0.2566, -0.2465, -0.085, -0.2394, 1.1872, 0.1951, 0.7799], "go": "lab", "label": "DESTINY, the lab: go there", "tip": "DESTINY · Lab →"},
+    {"id": "node-harmony", "bf": 5001, "q": [1.1786, -0.085, 0.7783, 0.2566, 0.7772, 0.7799, 1.1722, 1.1872], "go": "comms", "label": "HARMONY, comms: go there", "tip": "HARMONY · Comms →"},
+    {"id": "node-m01", "bf": 5001, "q": [0.3748, 0.3099, 0.6036, 0.3099, 0.6033, 0.716, 0.3752, 0.716], "go": "rhythm", "label": "Module 01, rhythm and recreation: go there", "tip": "Module 01 · Rhythm & Recreation →"},
+    {"id": "lab-screen", "bf": 5069, "q": [0.3605, 0.1654, 0.6379, 0.1665, 0.6316, 0.4705, 0.3669, 0.4717], "href": "https://5i3k81207.github.io/virtual-electronics-lab/", "label": "Open the Virtual Electronics Lab (opens in a new tab)", "tip": "Open the lab ↗"},
+    {"id": "mun-inc", "bf": 5132, "q": [0.4464, 0.4343, 0.5536, 0.4343, 0.5531, 0.497, 0.4469, 0.497], "cert": "mun-2023", "label": "2023, Shashi Tharoor (INC), Special Mention: view the certificates", "tip": "View the certificates"},
+    {"id": "mun-lebanon", "bf": 5132, "q": [0.3307, 0.5038, 0.4511, 0.4811, 0.4546, 0.5484, 0.3359, 0.5734], "cert": "mun-2019", "label": "2019, Lebanon: view the certificate", "tip": "View the certificate"},
+    {"id": "mun-ireland", "bf": 5132, "q": [0.5489, 0.4811, 0.6693, 0.5038, 0.6641, 0.5734, 0.5454, 0.5484], "cert": "mun-2026", "label": "2026, Ireland: view the certificate", "tip": "View the certificate"},
+    {"id": "mun-photo-2026-1", "bf": 5168, "q": [0.3535, 0.3266, 0.4092, 0.3234, 0.4125, 0.4924, 0.3568, 0.4956], "cert": "mun-photos", "i": 0, "label": "Prudencia MUN, July 2026, photo 1 of 4: view", "tip": "View the photo"},
+    {"id": "mun-photo-2023-1", "bf": 5168, "q": [0.3548, 0.5563, 0.419, 0.5515, 0.4227, 0.7, 0.3586, 0.7049], "cert": "mun-photos", "i": 4, "label": "TSS Intra-MUN, September 2023, photo 1 of 4: view", "tip": "View the photo"},
+    {"id": "mun-photo-2026-2", "bf": 5168, "q": [0.4196, 0.3619, 0.5147, 0.3638, 0.5141, 0.463, 0.4191, 0.4611], "cert": "mun-photos", "i": 1, "label": "Prudencia MUN, July 2026, photo 2 of 4: view", "tip": "View the photo"},
+    {"id": "mun-photo-2023-2", "bf": 5168, "q": [0.4331, 0.5562, 0.4973, 0.5612, 0.4936, 0.7097, 0.4295, 0.7047], "cert": "mun-photos", "i": 5, "label": "TSS Intra-MUN, September 2023, photo 2 of 4: view", "tip": "View the photo"},
+    {"id": "mun-photo-2026-3", "bf": 5168, "q": [0.5232, 0.3257, 0.579, 0.3221, 0.5823, 0.491, 0.5266, 0.4947], "cert": "mun-photos", "i": 2, "label": "Prudencia MUN, July 2026, photo 3 of 4: view", "tip": "View the photo"},
+    {"id": "mun-photo-2023-3", "bf": 5168, "q": [0.5034, 0.5594, 0.5676, 0.5577, 0.5688, 0.7063, 0.5046, 0.708], "cert": "mun-photos", "i": 6, "label": "TSS Intra-MUN, September 2023, photo 3 of 4: view", "tip": "View the photo"},
+    {"id": "mun-photo-2026-4", "bf": 5168, "q": [0.5892, 0.3231, 0.645, 0.3226, 0.6452, 0.4917, 0.5895, 0.4922], "cert": "mun-photos", "i": 3, "label": "Prudencia MUN, July 2026, photo 4 of 4: view", "tip": "View the photo"},
+    {"id": "mun-photo-2023-4", "bf": 5168, "q": [0.5801, 0.5538, 0.6444, 0.5538, 0.6441, 0.7024, 0.58, 0.7025], "cert": "mun-photos", "i": 7, "label": "TSS Intra-MUN, September 2023, photo 4 of 4: view", "tip": "View the photo"}
+  ].map(S => ({ ...S, g: gOf(S.bf) })).filter(S => S.g >= 0);
+  const svg = document.getElementById('spots'), spotTip = document.getElementById('spotTip'), NS = 'http://www.w3.org/2000/svg';
+  function makeSpot(S) {
+    const poly = document.createElementNS(NS, 'polygon');
+    if (S.href) {
+      S.el = document.createElementNS(NS, 'a'); S.el.setAttribute('href', S.href); S.el.setAttribute('target', '_blank'); S.el.setAttribute('rel', 'noopener');
+      S.el.appendChild(poly);
+    } else if (S.go) {                                           // a hatch in Node 1: travel to that module
+      S.el = poly; poly.setAttribute('role', 'button');
+      poly.addEventListener('click', () => travel(S.go));
+      poly.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); travel(S.go); } });
+    } else {
+      S.el = poly; poly.setAttribute('role', 'button');
+      poly.addEventListener('click', () => openLb(poly, S.cert));
+      poly.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(poly, S.cert); } });
+      poly.dataset.i = S.i || 0;
+    }
+    S.el.setAttribute('aria-label', S.label); S.el.setAttribute('tabindex', '-1'); S.el.setAttribute('aria-hidden', 'true'); S.poly = poly; svg.appendChild(S.el);
+    const tip = () => { spotTip.textContent = S.tip; spotTip.classList.add('on'); S.tipOn = true; }, untip = () => { spotTip.classList.remove('on'); S.tipOn = false; };
+    S.el.addEventListener('pointerenter', tip); S.el.addEventListener('pointerleave', untip); S.el.addEventListener('focus', tip); S.el.addEventListener('blur', untip);
+    poly.spotQ = () => (S.card && S.card.q2) || S.q2;            // the lightbox flies the scan out of (and back into) this quad (a card's live one)
+  }
+  SPOTS.forEach(makeSpot);
+  let spotAt = null;                                             // the stop whose spots are live
+  function placeSpots() {
+    if (!SPOTS.length) return;
+    const W = stage.clientWidth, H = stage.clientHeight, s = Math.max(W / 1280, H / 720), ox = (W - 1280 * s) / 2, oy = (H - 720 * s) / 2;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const rest = !holding && Math.abs(cur - Math.round(cur)) < .06 && Math.abs(target - Math.round(cur)) < .01 ? Math.round(cur) : null;
+    if (rest !== spotAt) { spotAt = rest; for (const S of SPOTS) if (S.g === rest) { S.el.classList.remove('cue'); void S.el.getBBox(); S.el.classList.add('cue'); } }
+    let covers = null;                                           // rects of what sits above the spots: captions that are on, the map, the view picker
+    const covered = S => {
+      covers = covers || [...document.querySelectorAll('.cap.on, .map.on, .pk > *')].map(el => el.getBoundingClientRect());
+      const r = S.poly.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      return covers.some(c => x > c.left && x < c.right && y > c.top && y < c.bottom);
+    };
+    for (const S of SPOTS) {
+      let on = S.g === rest, q = null;
+      if (S.card) { q = S.card.q2; on = on && !!q && q.some(([x, y]) => x > 0 && x < W && y > 0 && y < H); }   // floating cards: their live quad
+      else if (on) {
+        q = [0, 1, 2, 3].map(k => lookMap([ox + S.q[2 * k] * 1280 * s, oy + S.q[2 * k + 1] * 720 * s]));
+        on = q.every(Boolean) && q.some(([x, y]) => x > 0 && x < W && y > 0 && y < H);
+      }
+      if (on) { S.q2 = q; S.poly.setAttribute('points', q.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')); if (covered(S)) on = false; }
+      if (on !== !!S.on) { S.on = on; S.el.classList.toggle('on', on); S.el.setAttribute('tabindex', on ? '0' : '-1'); S.el.setAttribute('aria-hidden', on ? 'false' : 'true'); if (!on && S.tipOn) spotTip.classList.remove('on'); }
+      if (on && S.tipOn) { spotTip.style.left = ((q[2][0] + q[3][0]) / 2) + 'px'; spotTip.style.top = (Math.max(q[2][1], q[3][1]) + 12) + 'px'; }
+    }
+  }
+
+  // ---------------- the hologram: my set at Polyrhythm '23, shown by the projector on the deck ----------------
+  // The renders already hold the projector, its beam and the light it throws (it powers up from frame 60, flickering, and fades out
+  // by 85). The picture itself is drawn here, live, from a silent grey loop (media/holo_drums.mp4: brightness only). Each tick:
+  // the video is mapped onto the picture's corners in the frame on screen (HOLO.rows, from scripts/export_holo.py), cut by the
+  // occlusion matte (frames/<res>/holo_matte.bin: white where nothing in the cabin stands in front of the picture; rendered by
+  // scripts/job_holomatte.py), tinted the beam's cyan, given scan lines, flicker, a rare tear and drifting dust, and laid over the
+  // render. Output is premultiplied with alpha = brightness, so brighter parts of the picture also hide what's behind them: it
+  // reads over the white racks as well as over the dark window. No WebGL2: no picture (the beam is still in the renders).
+  const HOLO = { first: 57, hue: [.32, .82, 1], rows: [[0.4057, 0.2249, 0.7357, -0.0592, 0.8732, 0.5255, 0.5263, 0.7482, 0], [0.4065, 0.2244, 0.7367, -0.0622, 0.8753, 0.5232, 0.5279, 0.7476, 0.0], [0.4067, 0.2242, 0.737, -0.0632, 0.8761, 0.5224, 0.5285, 0.7474, 0.0], [0.4013, 0.2328, 0.7309, -0.049, 0.8684, 0.5343, 0.5221, 0.7573, 0.35], [0.3871, 0.2539, 0.7156, -0.0134, 0.8486, 0.5647, 0.5051, 0.7823, 0.08], [0.3676, 0.2796, 0.6962, 0.0312, 0.8226, 0.6044, 0.4815, 0.8146, 0.7], [0.3467, 0.3027, 0.677, 0.0742, 0.7953, 0.6449, 0.4554, 0.8464, 0.9], [0.3275, 0.3184, 0.6613, 0.1092, 0.7708, 0.6801, 0.4305, 0.8717, 1.0], [0.3126, 0.3251, 0.6511, 0.1336, 0.7513, 0.7072, 0.4096, 0.8875, 1.0], [0.3034, 0.3239, 0.6472, 0.1485, 0.7379, 0.7265, 0.3944, 0.8941, 1.0], [0.2998, 0.319, 0.6489, 0.158, 0.7305, 0.7414, 0.3849, 0.8954, 1.0], [0.298, 0.314, 0.652, 0.1664, 0.7249, 0.7548, 0.3775, 0.8956, 1.0], [0.2961, 0.3091, 0.655, 0.1741, 0.7197, 0.767, 0.3705, 0.8956, 1.0], [0.2943, 0.3045, 0.6578, 0.181, 0.7148, 0.778, 0.3641, 0.8954, 1.0], [0.2924, 0.2998, 0.6605, 0.187, 0.7105, 0.7876, 0.3581, 0.8951, 1.0], [0.2906, 0.295, 0.663, 0.1918, 0.7068, 0.7962, 0.3525, 0.8947, 1.0], [0.2887, 0.2898, 0.6654, 0.1953, 0.7037, 0.8038, 0.3473, 0.8944, 1.0], [0.2867, 0.2839, 0.6678, 0.1972, 0.7013, 0.8106, 0.3422, 0.8941, 1.0], [0.2846, 0.2771, 0.6703, 0.1976, 0.6997, 0.8168, 0.3371, 0.8941, 1.0], [0.2824, 0.2702, 0.6729, 0.1972, 0.6986, 0.8229, 0.3322, 0.8946, 1.0], [0.28, 0.2634, 0.6758, 0.1962, 0.6982, 0.8291, 0.3276, 0.8958, 1.0], [0.2767, 0.2596, 0.6782, 0.1978, 0.6976, 0.8386, 0.3221, 0.9012, 1.0], [0.2708, 0.2633, 0.6782, 0.2072, 0.6956, 0.8566, 0.3137, 0.9166, 1.0], [0.2624, 0.2726, 0.6763, 0.2222, 0.6925, 0.8813, 0.3025, 0.9404, 1.0], [0.2519, 0.2852, 0.6732, 0.2405, 0.6888, 0.9112, 0.2889, 0.9709, 0.85], [0.2398, 0.2991, 0.6701, 0.2598, 0.6855, 0.9447, 0.2736, 1.0065, 0.55], [0.2268, 0.3118, 0.6683, 0.2774, 0.6836, 0.9802, 0.2574, 1.0452, 0.25], [0.2136, 0.3202, 0.6691, 0.29, 0.6844, 1.015, 0.2414, 1.0839, 0.06], [0.2014, 0.3204, 0.6739, 0.2937, 0.6887, 1.0451, 0.2273, 1.1173, 0.0], [0.1892, 0.3157, 0.682, 0.292, 0.6959, 1.0739, 0.2142, 1.1492, 0.0], [0.175, 0.308, 0.6915, 0.2873, 0.7047, 1.1048, 0.1993, 1.1845, 0]] };   // rows: page frame first+k -> [TL, TR, BR, BL corners (render 0..1), power 0..1]
+  const HV = { src: 'media/holo_drums.mp4', poster: 'media/holo_drums_poster.webp', matte: () => `frames/${RES}/holo_matte${EXT}` };
+  const hc = document.getElementById('holoCv');
+  const holo = { gl: null, ok: false, prog: null, u: {}, vid: null, tv: null, tm: null, matte: null, mf: -1, fresh: false, frame: -1, vis: false, playing: false, still: false };
+  function holoRow(g) { const k = g - M1 - HOLO.first; return k >= 0 && k < HOLO.rows.length ? HOLO.rows[k] : null; }
+  function holoInit() {
+    const gl = hc.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+    if (!gl) return;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
+      void main() { vec2 v = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(v, 0., 1.); }`));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
+      precision highp float;
+      uniform sampler2D uVid, uMat;
+      uniform mat3 uHi;            // render space (0..1, y down) -> picture uv (0..1, y down)
+      uniform vec4 uBox;           // render box in canvas px: x, y, w, h
+      uniform float uH, uOn, uT, uCalm;
+      uniform vec3 uHue;
+      out vec4 o;
+      float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+      float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float dust(vec2 uv, float n, float v, float s) {          // sparse specks drifting up through the beam
+        vec2 g = vec2(uv.x * n, uv.y * n + uT * v * (1. - uCalm)), c = floor(g), f = fract(g) - .5;
+        vec2 at = vec2(h2(c), h2(c + 17.)) - .5; at *= .7;
+        float on = step(.72, h2(c + 41.)), tw = .55 + .45 * sin(uT * (2. + 3. * h2(c + 5.)) + 6.28 * h2(c + 9.));
+        return on * mix(1., tw, 1. - uCalm) * smoothstep(s, 0., length(f - at));
+      }
+      void main() {
+        vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y);
+        vec2 r = (px - uBox.xy) / uBox.zw;
+        vec3 q = uHi * vec3(r, 1.);
+        vec2 uv = q.xy / q.z;
+        if (q.z <= 0. || any(lessThan(uv, vec2(0.))) || any(greaterThan(uv, vec2(1.)))) { o = vec4(0.); return; }
+        float A = texture(uMat, r).r;
+        if (A < .003) { o = vec4(0.); return; }
+        float tick = floor(uT * 15.), band = floor(uv.y * 28.), live = 1. - uCalm;
+        uv.x += live * step(.993, h2(vec2(band, tick))) * (h1(tick + band) - .5) * .05;   // a rare tear: one band slips sideways
+        uv.x += live * .0011 * sin(uv.y * 90. + uT * 5.);                                   // the beam's slight shimmer
+        float I = texture(uVid, uv).r;
+        float Il = texture(uVid, uv - vec2(.0024, 0.)).r, Ir = texture(uVid, uv + vec2(.0024, 0.)).r;
+        float scan = .74 + .26 * smoothstep(-.5, .9, sin(uv.y * 1386. - uT * 4. * live));   // lines on the picture's own plane
+        float fl = 1. - live * (.05 * h1(tick) + .03 * sin(uT * 31.));
+        vec3 c = uHue * I * scan;
+        c += vec3(.10, 0., .20) * max(Il - I, 0.) + vec3(0., .14, .08) * max(Ir - I, 0.);  // thin colour fringes at edges
+        float halo = .035 * (1. - smoothstep(.15, .62, length((uv - vec2(.5, .48)) * vec2(1., 1.15))));
+        c += uHue * (halo + .30 * dust(uv, 22., .5, .07) + .18 * dust(uv + 3.7, 37., .28, .06));
+        c *= uOn * fl * A * 1.12;
+        float a = clamp(max(max(c.r, c.g), c.b), 0., 1.);
+        o = vec4(min(c, vec3(a)), a);
+      }`));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    gl.useProgram(p);
+    for (const k of ['uVid', 'uMat', 'uHi', 'uBox', 'uH', 'uOn', 'uT', 'uCalm', 'uHue']) holo.u[k] = gl.getUniformLocation(p, k);
+    const tex = unit => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return t; };
+    holo.tv = tex(0); holo.tm = tex(1);
+    gl.uniform1i(holo.u.uVid, 0); gl.uniform1i(holo.u.uMat, 1); gl.uniform3fv(holo.u.uHue, HOLO.hue); gl.uniform1f(holo.u.uCalm, reduce ? 1 : 0);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0);
+    holo.gl = gl; holo.prog = p; holo.ok = true; holo.mf = -1; holo.fresh = true;
+  }
+  hc.addEventListener('webglcontextlost', e => { e.preventDefault(); holo.ok = false; holo.gl = null; });
+  hc.addEventListener('webglcontextrestored', () => { try { holoInit(); } catch (e) { console.error(e); } });
+  function holoPrep() {                                          // on the way in: the video, and the matte frames
+    if (holo.vid) return;
+    try { holoInit(); } catch (e) { console.error(e); holo.ok = false; }
+    if (!holo.ok) { holo.vid = {}; return; }
+    holo.matte = { im: new Array(120), ok: new Uint8Array(120), n: 0, bytes: {}, urls: [] };   // Module 01 frame indices
+    fetchBundle(holo.matte, HV.matte()).catch(e => console.error(e));
+    const v = holo.vid = document.createElement('video');
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.style.cssText = 'position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0';
+    v.src = HV.src; stage.appendChild(v);
+    const onFrame = () => { holo.fresh = true; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame); };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(onFrame); else v.addEventListener('timeupdate', () => holo.fresh = true);
+    v.addEventListener('loadeddata', () => holo.fresh = true);
+    if (reduce) {                                                // still picture, no motion: the poster frame
+      const im = new Image(); im.onload = () => { holo.still = im; holo.fresh = true; }; im.src = HV.poster;
+    }
+  }
+  function holoHide() {
+    if (!holo.vis) return;
+    holo.vis = false; hc.style.opacity = 0;
+    if (holo.gl) holo.gl.clear(holo.gl.COLOR_BUFFER_BIT);
+    if (holo.playing) { holo.vid.pause(); holo.playing = false; }
+  }
+  function holoStep(now) {
+    if (cur - M1 > 30 && cur - M1 < 100) holoPrep();
+    if (shown >= 0) holo.frame = shown;
+    const i = holo.frame, row = holoRow(i), on = row ? row[8] : 0;
+    if (!row || on <= 0 || !holo.ok || !holo.matte || !holo.matte.ok[i - M1]) return holoHide();
+    const gl = holo.gl, v = holo.vid, src = reduce ? holo.still : v;
+    if (!reduce && !holo.playing) { holo.playing = true; const pr = v.play(); if (pr) pr.catch(() => { holo.playing = false; }); }
+    if (!src || (src === v && v.readyState < 2)) return holoHide();
+    if (holo.fresh) {                                            // new video frame (or the still): upload it
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, holo.tv);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); holo.fresh = false;
+    }
+    if (holo.mf !== i) {                                         // the frame on screen changed: its matte
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, holo.tm);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, holo.matte.im[i - M1]); holo.mf = i;
+    }
+    const W = hc.width, H = hc.height, s = Math.max(W / 1280, H / 720), bw = 1280 * s, bh = 720 * s, ox = (W - bw) / 2, oy = (H - bh) / 2;
+    // picture uv -> render space, then inverted: render space -> picture uv
+    const [a, b, c, d, e, f, g, h] = toMatrix3d(1, 1, [[row[0], row[1]], [row[2], row[3]], [row[4], row[5]], [row[6], row[7]]]).m;
+    const M = [a, b, c, d, e, f, g, h, 1];
+    const inv = [M[4] * M[8] - M[5] * M[7], M[2] * M[7] - M[1] * M[8], M[1] * M[5] - M[2] * M[4],
+                 M[5] * M[6] - M[3] * M[8], M[0] * M[8] - M[2] * M[6], M[2] * M[3] - M[0] * M[5],
+                 M[3] * M[7] - M[4] * M[6], M[1] * M[6] - M[0] * M[7], M[0] * M[4] - M[1] * M[3]];
+    const det = M[0] * inv[0] + M[1] * inv[3] + M[2] * inv[6];  // divide the adjugate by it, so q.z = 1/w stays > 0 in front of the camera
+    if (!det) return holoHide();
+    for (let k = 0; k < 9; k++) inv[k] /= det;
+    gl.viewport(0, 0, W, H);
+    gl.uniformMatrix3fv(holo.u.uHi, true, inv);                  // row-major in, transposed by GL
+    gl.uniform4f(holo.u.uBox, ox, oy, bw, bh); gl.uniform1f(holo.u.uH, H);
+    gl.uniform1f(holo.u.uOn, on); gl.uniform1f(holo.u.uT, reduce ? 0 : now / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!holo.vis) { holo.vis = true; hc.style.opacity = 1; }
+  }
+
+  // ---------------- the cupola: sports certificates floating like loose cards in zero g ----------------
+  // Seven postcard-sized prints of the school sports certificates drift in the open air of the cupola, in front of the black sky
+  // above the horizon (never over the Earth or the round centre window). They are drawn live over the render: each tick, the
+  // tour camera of the frame on screen (CAMS, Blender frames 90-120, from scripts/export_cams.py) projects them exactly like the
+  // renders' lens, so they sit in the scene; with "Look around" they turn with the view. Each card bobs a few centimetres and
+  // rocks gently, two of them tumble slowly end over end. Lit like the cabin around them: cool light from the windows below
+  // (Earth-light by day, almost none at night) and the cabin lamps behind. scripts/check_cards.py confirms nothing in the cabin
+  // stands between the camera and any card on these frames, so they can always be drawn on top. Click one: its certificate.
+  const CAMS = { first: 90, rows: [[0.165,0.0706,0.5312,0.7136,0.7002,0.0214,-0.0,22.0],[0.1536,0.1654,0.5204,0.7124,0.7015,0.0197,0.0,21.9],[0.1427,0.258,0.507,0.7112,0.7027,0.0181,0.0,21.8003],[0.1325,0.3467,0.4916,0.71,0.704,0.0168,0.0,21.701],[0.1229,0.4299,0.4743,0.7087,0.7053,0.0156,-0.0,21.6024],[0.114,0.506,0.4557,0.7075,0.7066,0.0147,0.0,21.5046],[0.1058,0.5737,0.436,0.7062,0.7079,0.0138,-0.0,21.408],[0.0985,0.6318,0.4154,0.7048,0.7093,0.013,0.0,21.3127],[0.0921,0.6816,0.3925,0.7033,0.7108,0.0123,0.0,21.219],[0.0867,0.7247,0.3667,0.7015,0.7126,0.0117,-0.0,21.127],[0.0822,0.7619,0.3389,0.6996,0.7145,0.0112,-0.0,21.037],[0.0783,0.7942,0.3095,0.6975,0.7165,0.0108,0.0,20.9493],[0.075,0.8224,0.2791,0.6953,0.7186,0.0104,-0.0,20.864],[0.0722,0.8471,0.2483,0.6931,0.7207,0.0101,0.0,20.7814],[0.0698,0.869,0.2175,0.6909,0.7229,0.0098,0.0,20.7016],[0.0676,0.8887,0.1872,0.6887,0.725,0.0096,0.0,20.625],[0.0657,0.9067,0.1577,0.6866,0.727,0.0094,-0.0,20.5517],[0.0639,0.9234,0.1294,0.6845,0.729,0.0092,0.0,20.482],[0.0622,0.9389,0.1025,0.6825,0.7309,0.009,-0.0,20.416],[0.0607,0.9537,0.0773,0.6806,0.7326,0.0088,-0.0,20.354],[0.0592,0.9677,0.054,0.6788,0.7343,0.0086,-0.0,20.2963],[0.0578,0.981,0.0326,0.6772,0.7358,0.0085,0.0,20.243],[0.0564,0.9936,0.0134,0.6757,0.7371,0.0083,0.0,20.1944],[0.0551,1.0053,-0.0036,0.6744,0.7383,0.0081,-0.0,20.1506],[0.0539,1.0161,-0.0185,0.6732,0.7394,0.008,0.0,20.112],[0.0528,1.0257,-0.031,0.6722,0.7403,0.0079,0.0,20.0787],[0.0518,1.034,-0.0414,0.6714,0.7411,0.0077,-0.0,20.051],[0.0511,1.0408,-0.0495,0.6707,0.7416,0.0076,0.0,20.029],[0.0505,1.0458,-0.0553,0.6703,0.7421,0.0076,-0.0,20.013],[0.0501,1.0489,-0.0588,0.67,0.7423,0.0075,0.0,20.0033],[0.05,1.05,-0.06,0.6699,0.7424,0.0075,-0.0,20.0]] };   // Blender frame first+k -> [x, y, z, qw, qx, qy, qz, lens]
+  // placement at the cupola stop: u, v = where the card's centre shows in the frame (-1..1, right / up), d = metres in front
+  // of the camera; n = which certificate (img/certs/sports-n), r = in-plane tilt (deg), tumble = rotates end over end
+  // (kept clear of the caption at the upper left, the round window and the Earth in the lower windows)
+  const CARDS = [
+    { n: 5, u: -.25, v: .90, d: 1.05, r: -11 }, { n: 7, u: .08, v: .86, d: 1.1, r: 8 }, { n: 6, u: .24, v: .60, d: .86, r: 4, tumble: true },
+    { n: 2, u: .52, v: .82, d: 1.05, r: -7 }, { n: 4, u: .86, v: .46, d: .9, r: 12 }, { n: 1, u: .60, v: .22, d: 1.15, r: 17, tumble: true },
+    { n: 3, u: .93, v: -.90, d: .8, r: -18 },
+  ];
+  const CARD_W = .15, CARD_FROM = 96;                            // card width (m, a postcard print); drawn from this Blender frame on
+  const cc = document.getElementById('cards');
+  const cd = { gl: null, ok: false, init: false, tex: [], u: {}, vis: false, quads: [], t0: 0 };
+  function qmat([w, x, y, z]) {                                  // unit quaternion -> rotation matrix (rows), camera -> world
+    return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+            [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]];
+  }
+  const mv = (R, v) => [0, 1, 2].map(i => R[i][0] * v[0] + R[i][1] * v[1] + R[i][2] * v[2]);
+  const mtv = (R, v) => [0, 1, 2].map(i => R[0][i] * v[0] + R[1][i] * v[1] + R[2][i] * v[2]);
+  const add = (a, b, k = 1) => a.map((x, i) => x + b[i] * k), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
+  function rotAxis(v, k, a) {                                    // rotate v about unit axis k by a (Rodrigues)
+    const c = Math.cos(a), s = Math.sin(a), kv = cross(k, v), kd = dot(k, v);
+    return [0, 1, 2].map(i => v[i] * c + kv[i] * s + k[i] * kd * (1 - c));
+  }
+  { // world placement from the stop camera (the last CAMS row)
+    const S = CAMS.rows.at(-1), R = qmat(S.slice(3, 7)), t = S.slice(0, 3), f = S[7] / 18;
+    CARDS.forEach((C, k) => {
+      const cx = C.u / f * C.d, cy = C.v / f * (9 / 16) * C.d;   // the centre's camera-space offset at depth d (render lens)
+      C.p = add(t, mv(R, [cx, cy, -C.d]));
+      C.nrm = unit(add(t, C.p, -1));                              // facing the stop camera ...
+      const up0 = mv(R, [0, 1, 0]), right = unit(cross(up0, C.nrm)), up = cross(C.nrm, right);
+      C.ex = rotAxis(right, C.nrm, C.r * Math.PI / 180); C.ey = rotAxis(up, C.nrm, C.r * Math.PI / 180);   // ... tilted in its plane
+      C.ph = [k * 1.7 + .3, k * 2.9 + 1.1, k * .7 + 2.3, k * 1.3 + .8];  // phases: every card moves on its own clock
+      C.per = [23 + 4 * (k % 3), 31 + 3 * (k % 4), 41 - 2 * (k % 5), 52 + 5 * (k % 2)];
+    });
+  }
+  function cardsInit() {
+    cd.init = true;
+    const gl = cc.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+    if (!gl) return;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
+      uniform vec4 uP[4];          // the 4 corners: canvas NDC x, y (already divided), camera depth (z), unused (w)
+      out vec2 vUv;
+      void main() {
+        int i = gl_VertexID == 0 ? 0 : gl_VertexID == 1 ? 1 : gl_VertexID == 2 ? 2 : gl_VertexID == 3 ? 0 : gl_VertexID == 4 ? 2 : 3;
+        vec4 c = uP[i];
+        vUv = vec2(i == 1 || i == 2 ? 1. : 0., i >= 2 ? 1. : 0.);
+        gl_Position = vec4(c.xy * c.z, 0., c.z);                  // w = depth: perspective-correct texture across the card
+      }`));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
+      precision highp float;
+      uniform sampler2D uTex;
+      uniform vec3 uKey, uFill, uAmb;  // light already weighted by how squarely the visible face meets each lamp
+      uniform float uBack, uSheen, uA;
+      in vec2 vUv;
+      out vec4 o;
+      void main() {
+        vec2 uv = vec2(uBack > .5 ? 1. - vUv.x : vUv.x, vUv.y);
+        vec4 t = texture(uTex, uv);                               // premultiplied; transparent padding = soft, anti-aliased edges
+        vec3 paper = vec3(.955, .945, .915);
+        float ink = 1. - dot(t.rgb / max(t.a, 1e-3), vec3(.3, .59, .11));
+        vec3 alb = uBack > .5 ? paper * (1. - .07 * ink) : t.rgb / max(t.a, 1e-3);   // the back: plain paper, the print faintly showing through
+        vec3 c = alb * (uAmb + uKey + uFill) + uSheen;
+        o = vec4(c, 1.) * t.a * uA;
+      }`));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    gl.useProgram(p);
+    for (const k of ['uP', 'uTex', 'uKey', 'uFill', 'uAmb', 'uBack', 'uSheen', 'uA']) cd.u[k] = gl.getUniformLocation(p, k);
+    gl.uniform1i(cd.u.uTex, 0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+    cd.gl = gl; cd.ok = true;
+    CARDS.forEach((C, k) => {                                     // each print padded by 4 transparent texels, mipmapped
+      const im = new Image(); im.onload = () => {
+        if (!cd.gl) return;
+        const P = 4, c = document.createElement('canvas'); c.width = im.width + 2 * P; c.height = im.height + 2 * P;
+        c.getContext('2d').drawImage(im, P, P);
+        const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+        for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+        C.tex = t; C.asp = im.width / im.height; C.pad = [P / c.width, P / c.height];
+      };
+      im.src = `img/certs/sports-${C.n}-card.webp`;
+    });
+  }
+  { // each card opens its certificate (the gallery's order is CERT.sports'); clickable while the view rests at the cupola
+    const IDX = { 5: 0, 7: 1, 6: 2, 2: 3, 4: 4, 1: 5, 3: 6 };
+    const WHAT = { 5: ['Tug of war', '1st', 2023], 7: ['Throwball', '1st', 2023], 6: ['Kho-kho', '2nd', 2023], 2: ['Throwball', '2nd', 2022],
+                   4: ['100 m', '2nd', 2022], 1: ['200 m', '2nd', 2022], 3: ['4×100 m relay', '2nd', 2022] };
+    CARDS.forEach(C => {
+      const [ev, pl, y] = WHAT[C.n], S = { id: 'card' + C.n, bf: 120, g: gOf(120), card: C, cert: 'sports', i: IDX[C.n],
+        label: `${ev}, ${pl}, school sports meet ${y}: view the certificate`, tip: `${ev} · ${pl} · ${y}` };
+      makeSpot(S); SPOTS.push(S);
+    });
+  }
+  cc.addEventListener('webglcontextlost', e => { e.preventDefault(); cd.ok = false; cd.gl = null; CARDS.forEach(C => C.tex = null); });
+  cc.addEventListener('webglcontextrestored', () => { cd.init = false; });
+  function cardsHide() { if (cd.vis) { cd.vis = false; cc.style.opacity = 0; } for (const C of CARDS) C.q2 = null; }
+  function cardsStep(now) {
+    const g = shown, bf = g - M1 + 1, k = bf - CAMS.first;
+    if (g < 0 || bf < CARD_FROM - 6 || k < 0 || k >= CAMS.rows.length) return cardsHide();
+    if (!cd.init) { try { cardsInit(); } catch (e) { console.error(e); } }
+    if (!cd.ok || bf < CARD_FROM) return cardsHide();
+    const gl = cd.gl, row = CAMS.rows[k], R = qmat(row.slice(3, 7)), eye = row.slice(0, 3), t = reduce ? 0 : now / 1000;
+    const turned = lk.active && lk.stop && Math.abs(lk.stop.frame - g) < .5, f = row[7] / 18 / (turned ? lk.zoom : 1);
+    const W = cc.width, H = cc.height, s = Math.max(W / 1280, H / 720), bw = 1280 * s, bh = 720 * s, ox = (W - bw) / 2, oy = (H - bh) / 2;
+    const dpr = W / stage.clientWidth, night = on.pass && on.pass.kind === 'night';
+    // KEY: Earth-light through the windows (it lights the faces turned towards the cupola); FILL: the cabin lamps behind the camera;
+    // levels matched by eye and by pixel to the white stowage pouches beside the cards in the renders (day and night)
+    const KEY = unit([0, 1, -.45]), FILL = unit([.15, -1, .75]), keyC = night ? [.05, .055, .08] : [.62, .68, .78], fillC = night ? [.30, .27, .235] : [.40, .39, .37];
+    const amb = night ? [.085, .085, .1] : [.26, .27, .29];
+    gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT);
+    const order = CARDS.map((C, i) => [i, dot(add(C.p, eye, -1), add(C.p, eye, -1))]).sort((a, b) => b[1] - a[1]);   // far to near
+    let any = false;
+    for (const [i] of order) {
+      const C = CARDS[i]; C.q2 = null;
+      if (!C.tex) continue;
+      // drift: a few cm along three slow sines; rock ±10° about the card's axes; tumblers turn end over end (~5°/s)
+      const T = j => Math.sin(2 * Math.PI * t / C.per[j] + C.ph[j]);
+      const c = add(C.p, [.022 * T(0), .018 * T(1), .02 * T(2)]);
+      let ex = C.ex, ey = C.ey, nz = C.nrm;
+      const rock = (a, axis) => { ex = rotAxis(ex, axis, a); ey = rotAxis(ey, axis, a); nz = rotAxis(nz, axis, a); };
+      rock(.17 * T(3), C.ey); rock(.12 * T(1), unit(ex)); rock(.05 * T(2), nz);
+      if (C.tumble && !reduce) rock(t * .09 + C.ph[0], unit(add(C.ex, C.ey, .35)));
+      const hw = CARD_W / 2 / (1 - 2 * C.pad[0]), hh = CARD_W / C.asp / 2 / (1 - 2 * C.pad[1]);   // the quad includes the padding
+      const P = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => add(add(c, ex, a * hw), ey, b * hh));   // TL TR BR BL
+      const uP = [], q = [];
+      let ok = true;
+      for (const p of P) {
+        let v = mtv(R, add(p, eye, -1));                         // world -> tour camera
+        if (turned) v = turn(v, true);                           // -> the turned view
+        const w = -v[2]; if (w < .05) { ok = false; break; }
+        const xr = .5 + .5 * f * v[0] / w, yr = .5 - .5 * f * (16 / 9) * v[1] / w;
+        const X = ox + xr * bw, Y = oy + yr * bh; q.push([X / dpr, Y / dpr]);
+        uP.push(2 * X / W - 1, 1 - 2 * Y / H, w, 0);
+      }
+      if (!ok) continue;
+      const toCam = unit(add(eye, c, -1)), back = dot(nz, toCam) < 0, n = back ? nz.map(x => -x) : nz;
+      const kd = Math.max(0, dot(n, KEY)), fd = Math.max(0, dot(n, FILL));
+      const half = unit(add(KEY, toCam)), sheen = Math.pow(Math.max(0, dot(n, half)), 24) * (night ? .02 : .09);
+      const a = Math.min(1, (bf - CARD_FROM + (cur - Math.round(cur))) / 4 + .25);   // settle in over the first frames
+      gl.bindTexture(gl.TEXTURE_2D, C.tex);
+      gl.uniform4fv(cd.u.uP, uP);
+      gl.uniform3fv(cd.u.uKey, keyC.map(x => x * kd)); gl.uniform3fv(cd.u.uFill, fillC.map(x => x * fd)); gl.uniform3fv(cd.u.uAmb, amb);
+      gl.uniform1f(cd.u.uBack, back ? 1 : 0); gl.uniform1f(cd.u.uSheen, sheen); gl.uniform1f(cd.u.uA, Math.max(0, Math.min(1, a)));
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      C.q2 = q;                                                  // clickable either way round: the back is the same certificate
+      any = true;
+    }
+    if (any !== cd.vis) { cd.vis = any; cc.style.opacity = any ? 1 : 0; }
+  }
+
+  // ---------------- look around: at a stop, drag to turn and see the whole module ----------------
+  // A frame is one view from one point. For each stop, panos/<size>/<stop>/ holds everything around that point as a cube map: six
+  // square faces rendered by scripts/job_panos.py from the tour camera's exact position (see-through cabin, like the frames) plus,
+  // per Earth pass, the faces that show a window; built by scripts/build_panos.py, listed in panos/panos.json. Dragging swaps the frame
+  // for the cube, drawn from the same point with the same lens, so the switch can't be seen; then the view turns with the pointer.
+  // Turning is about the stop camera's own axes (sideways about its up, up-down about its right), so the station's tilt in the frame
+  // stays put. Touch: a sideways swipe turns, an up-down one still scrolls. Scrolling on (or "Back to view") eases the view back
+  // to the tour's framing first, holding the scroll at the stop until it's there, then hands back to the frames.
+  const lc = document.getElementById('look'), lookBtn = document.getElementById('lookBtn');
+  const lk = { gl: null, ok: false, meta: null, stops: [], stop: null, cube: { cab: null, earth: null }, key: { cab: '', earth: '' }, busy: false,
+               active: false, back: false, yaw: 0, pitch: 0, zoom: 1, vy: 0, vp: 0, drag: null, dwell: 0, used: false };
+  const FACES = ['px', 'nx', 'py', 'ny', 'pz', 'nz'], ASP = 720 / 1280;
+  const LOOK = false;                                            // true once panos/ is built and deployed (no fetch, no button before)
+  if (LOOK) fetch('panos/panos.json').then(r => r.ok ? r.json() : null).then(m => {
+    if (!m) return; lk.meta = m;
+    lk.stops = Object.entries(m.stops).map(([name, s]) => ({ name, ...s, frame: gOf(s.bframe), th: (s.sensor / 2) / s.lens })).filter(S => S.frame >= 0);
+  }).catch(() => {});
+  function lookInit() {
+    const gl = lc.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
+    if (!gl) return;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
+      void main() { vec2 v = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(v, 0., 1.); }`));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
+      precision highp float;
+      uniform samplerCube uCab, uEarth;
+      uniform mat3 uR;             // camera -> world, with the look turn applied
+      uniform vec4 uBox;           // the 1280x720 render box in canvas px (cover-fit, like the frames)
+      uniform float uH, uTh, uAsp;
+      out vec4 o;
+      void main() {
+        vec2 r = (vec2(gl_FragCoord.x, uH - gl_FragCoord.y) - uBox.xy) / uBox.zw;
+        vec3 d = uR * vec3((r.x - .5) * 2. * uTh, -(r.y - .5) * 2. * uTh * uAsp, -1.);
+        vec4 c = texture(uCab, d);                // premultiplied: the window is see-through
+        o = vec4(c.rgb + texture(uEarth, d).rgb * (1. - c.a), 1.);
+      }`));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    gl.useProgram(p);
+    lk.u = {}; for (const k of ['uCab', 'uEarth', 'uR', 'uBox', 'uH', 'uTh', 'uAsp']) lk.u[k] = gl.getUniformLocation(p, k);
+    gl.uniform1i(lk.u.uCab, 0); gl.uniform1i(lk.u.uEarth, 1); gl.uniform1f(lk.u.uAsp, ASP);
+    lk.gl = gl; lk.ok = true;
+  }
+  lc.addEventListener('webglcontextlost', e => { e.preventDefault(); lk.ok = false; lk.gl = null; lk.cube = { cab: null, earth: null }; lk.key = { cab: '', earth: '' }; lookEnd(true); });
+  lc.addEventListener('webglcontextrestored', () => { try { lookInit(); } catch (e) { console.error(e); } });
+  const faceSize = () => RES === '1080' ? 2048 : 1024;
+  async function bitmap(url, premul) {
+    const b = await (await fetch(url)).blob();
+    if (self.createImageBitmap) try { return await createImageBitmap(b, { premultiplyAlpha: premul ? 'premultiply' : 'none', colorSpaceConversion: 'none' }); } catch (e) {}
+    const im = new Image(); im.src = URL.createObjectURL(b); await im.decode(); return im;
+  }
+  function cubeTex(unit, imgs, n, premul) {                     // imgs: {face: image}; a missing face stays black
+    const gl = lk.gl, t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_CUBE_MAP, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premul); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    FACES.forEach((f, i) => {
+      const tgt = gl.TEXTURE_CUBE_MAP_POSITIVE_X + i;
+      if (imgs[f]) gl.texImage2D(tgt, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgs[f]);
+      else gl.texImage2D(tgt, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    });
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_CUBE_MAP, k, v);
+    for (const f of FACES) if (imgs[f] && imgs[f].close) imgs[f].close();
+    return t;
+  }
+  async function lookLoad(S) {                                   // the stop's cabin cube (day or night lighting) and the current pass's Earth faces
+    if (!lk.ok) { try { lookInit(); } catch (e) { console.error(e); } }
+    if (!lk.ok || lk.busy || !on.pass) return;
+    const n = faceSize(), base = `panos/${n}/${S.name}/`, kind = on.pass.kind, pid = on.pass.id;
+    const kc = `${S.name}/${kind}`, ke = `${S.name}/${pid}`;
+    if (lk.key.cab === kc && lk.key.earth === ke) return;
+    lk.busy = true;
+    try {
+      const gl = lk.gl;
+      if (lk.key.cab !== kc) {
+        const imgs = {}; await Promise.all(FACES.map(async f => imgs[f] = await bitmap(base + `cabin_${kind}_${f}.webp`, true)));
+        if (!lk.gl) return;
+        if (lk.cube.cab) gl.deleteTexture(lk.cube.cab);
+        lk.cube.cab = cubeTex(0, imgs, n, true); lk.key.cab = kc;
+      }
+      if (lk.key.earth !== ke) {
+        const imgs = {}, have = (S.earth && S.earth[pid]) || [];
+        await Promise.all(have.map(async f => imgs[f] = await bitmap(base + `earth/${pid}/${f}.webp`, false)));
+        if (!lk.gl) return;
+        if (lk.cube.earth) gl.deleteTexture(lk.cube.earth);
+        lk.cube.earth = cubeTex(1, imgs, n, false); lk.key.earth = ke;
+      }
+    } catch (e) { console.error(e); lk.key = { cab: '', earth: '' }; }
+    finally { lk.busy = false; }
+  }
+  const lookReady = S => lk.ok && !!on.pass && lk.key.cab === `${S.name}/${on.pass.kind}` && lk.key.earth === `${S.name}/${on.pass.id}`;
+  function stopHere() {                                          // the stop the visitor is resting at, if any
+    if (holding) return null;
+    for (const S of lk.stops) if (Math.abs(target - S.frame) < .01 && Math.abs(cur - S.frame) < .06) return S;
+    return null;
+  }
+  // camera-space ray <-> look-turned ray: R = Ry(yaw) * Rx(pitch), in the stop camera's frame
+  function turn(v, inv) {
+    const cy = Math.cos(lk.yaw), sy = Math.sin(lk.yaw), cp = Math.cos(lk.pitch), sp = Math.sin(lk.pitch);
+    let [x, y, z] = v;
+    if (!inv) { [y, z] = [y * cp - z * sp, y * sp + z * cp]; [x, z] = [x * cy + z * sy, -x * sy + z * cy]; }
+    else { [x, z] = [x * cy - z * sy, x * sy + z * cy]; [y, z] = [y * cp + z * sp, -y * sp + z * cp]; }
+    return [x, y, z];
+  }
+  function lookMap([x, y]) {                                     // a point in the tour frame -> where it shows in the turned view (null: behind)
+    if (!lk.active || !lk.stop) return [x, y];
+    const W = stage.clientWidth, H = stage.clientHeight, s = Math.max(W / 1280, H / 720), bw = 1280 * s, bh = 720 * s, ox = (W - bw) / 2, oy = (H - bh) / 2;
+    const th = lk.stop.th, tz = th * lk.zoom;
+    const c = turn([((x - ox) / bw - .5) * 2 * th, -((y - oy) / bh - .5) * 2 * th * ASP, -1], true);
+    if (c[2] > -1e-3) return null;
+    return [ox + (.5 + c[0] / -c[2] / (2 * tz)) * bw, oy + (.5 - c[1] / -c[2] / (2 * tz * ASP)) * bh];
+  }
+  function lookDraw() {
+    const gl = lk.gl, S = lk.stop, W = lc.width, H = lc.height, s = Math.max(W / 1280, H / 720), bw = 1280 * s, bh = 720 * s;
+    const R = S.rot, cy = Math.cos(lk.yaw), sy = Math.sin(lk.yaw), cp = Math.cos(lk.pitch), sp = Math.sin(lk.pitch);
+    // L = Ry(yaw) * Rx(pitch) (row-major); M = R_stop * L
+    const L = [cy, sy * sp, sy * cp, 0, cp, -sp, -sy, cy * sp, cy * cp], M = [];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) M.push(R[i][0] * L[j] + R[i][1] * L[3 + j] + R[i][2] * L[6 + j]);
+    gl.viewport(0, 0, W, H);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_CUBE_MAP, lk.cube.cab);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_CUBE_MAP, lk.cube.earth);
+    gl.uniformMatrix3fv(lk.u.uR, true, M);
+    gl.uniform4f(lk.u.uBox, (W - bw) / 2, (H - bh) / 2, bw, bh); gl.uniform1f(lk.u.uH, H); gl.uniform1f(lk.u.uTh, S.th * lk.zoom);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function lookStart(S) {
+    if (lk.active || !lookReady(S)) return false;
+    lk.stop = S; lk.active = true; lk.back = false; lk.yaw = lk.pitch = lk.vy = lk.vp = 0; lk.zoom = 1;
+    lookDraw(); lc.style.opacity = 1; lk.used = true;
+    lookBtn.querySelector('span').textContent = 'Back to view'; lookBtn.setAttribute('aria-pressed', 'true');
+    return true;
+  }
+  function lookEnd(now) {                                        // ease back (or snap, when the context is gone)
+    if (!lk.active) return;
+    if (now) { lk.active = false; lk.back = false; lc.style.opacity = 0; lookBtn.querySelector('span').textContent = 'Look around'; lookBtn.setAttribute('aria-pressed', 'false'); return; }
+    lk.back = true; lk.vy = lk.vp = 0; lk.drag = null;
+  }
+  function lookStep(dt) {
+    const S = stopHere();
+    if (S && !lk.active) { lk.dwell += dt; if (lk.dwell > 350 || lk.drag) lookLoad(S); } else if (!S) lk.dwell = 0;
+    lookBtn.classList.toggle('on', !!(S && lk.meta && (lk.active || lookReady(S))));
+    if (!lk.active) return;
+    if (!lookReady(lk.stop)) lookLoad(lk.stop);                  // the view picker changed the pass (or day/night) while turned
+    if (!S || S !== lk.stop) lk.back = true;
+    if (lk.back) {
+      const k = reduce ? 1 : 1 - Math.pow(.82, dt / 16.7);
+      lk.yaw -= lk.yaw * k; lk.pitch -= lk.pitch * k; lk.zoom += (1 - lk.zoom) * k;
+      if (Math.abs(lk.yaw) < 2e-3 && Math.abs(lk.pitch) < 2e-3 && Math.abs(lk.zoom - 1) < 2e-3) { lk.yaw = lk.pitch = 0; lk.zoom = 1; lookDraw(); lookEnd(true); return; }
+    } else if (!lk.drag && (lk.vy || lk.vp)) {                   // a little momentum after letting go
+      lk.yaw += lk.vy * dt; lk.pitch = Math.max(-1.45, Math.min(1.45, lk.pitch + lk.vp * dt));
+      const d = Math.pow(.9, dt / 16.7); lk.vy *= d; lk.vp *= d; if (Math.abs(lk.vy) + Math.abs(lk.vp) < 2e-6) lk.vy = lk.vp = 0;
+    }
+    lookDraw();
+  }
+  // pointer: drag on the stage (not on captions, buttons or links)
+  const radPerPx = () => { const S = lk.stop || stopHere(); const W = stage.clientWidth, H = stage.clientHeight, bw = 1280 * Math.max(W / 1280, H / 720); return S ? 2 * Math.atan(S.th * lk.zoom) / bw : 0; };
+  stage.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('.cap,button,a,select,label,.lb')) return;
+    lk.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false, touch: e.pointerType !== 'mouse' };
+  });
+  addEventListener('pointermove', e => {
+    const d = lk.drag; if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.moved) {
+      if (Math.hypot(dx, dy) < 6) return;
+      if (d.touch && Math.abs(dy) > Math.abs(dx)) { lk.drag = null; return; }   // vertical swipe: the page scrolls
+      const S = stopHere(); if (!S || !(lk.active ? !lk.back : lookStart(S))) { lk.drag = null; return; }
+      d.moved = true; try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+      stage.classList.add('looking');
+    }
+    const k = radPerPx(), now = performance.now(), dt = Math.max(1, now - d.t);
+    lk.yaw += dx * k; lk.pitch = Math.max(-1.45, Math.min(1.45, lk.pitch + dy * k));
+    lk.vy = dx * k / dt; lk.vp = dy * k / dt;
+    d.x = e.clientX; d.y = e.clientY; d.t = now;
+  });
+  const dragEnd = e => { const d = lk.drag; if (!d || e.pointerId !== d.id) return; if (reduce || performance.now() - d.t > 80) lk.vy = lk.vp = 0; lk.drag = null; stage.classList.remove('looking'); };
+  addEventListener('pointerup', dragEnd); addEventListener('pointercancel', dragEnd);
+  stage.addEventListener('dblclick', e => { if (lk.active && !e.target.closest('.cap,button,a')) lookEnd(); });
+  stage.addEventListener('wheel', e => {                         // pinch on a trackpad (ctrl+wheel) zooms while looking around
+    if (!lk.active || !e.ctrlKey) return;
+    e.preventDefault(); lk.zoom = Math.max(.5, Math.min(1.3, lk.zoom * Math.exp(e.deltaY * .01)));
+  }, { passive: false });
+  lookBtn.addEventListener('click', () => {
+    if (lk.active) return lookEnd();
+    const S = stopHere(); if (!S) return;
+    if (lookStart(S) && !reduce) { lk.vy = .00045; }             // a gentle nudge so it's clear the view now moves
+  });
+  addEventListener('keydown', e => {
+    if (!lk.active || holding || e.target.closest('select,input,textarea')) return;
+    const k = { ArrowLeft: [.06, 0], ArrowRight: [-.06, 0], ArrowUp: [0, .06], ArrowDown: [0, -.06] }[e.key];
+    if (k) { e.preventDefault(); lk.vy = lk.vp = 0; lk.yaw += k[0]; lk.pitch = Math.max(-1.45, Math.min(1.45, lk.pitch + k[1])); }
+    else if (e.key === 'Escape') lookEnd();
+  });
+
+  // ---------------- airlock cards and deep links ----------------
+  const LOCKS = { a1: ['Leaving DESTINY · back through Node 1', 'HARMONY · Comms'], a2: ['Leaving HARMONY · back through Node 1', 'Module 01 · Rhythm & Recreation'] };
+  const al = document.getElementById('airlock');
+  let alHold = 0;                                                 // a hatch click shows the card itself until then
+  function airlock(p) {                                          // opaque across the middle 40% of a cut beat, fading either side
+    if (performance.now() < alHold) return;
+    const B = BEATS.find(B => B.cut && p >= B.p0 && p < B.p1);
+    if (B && al.dataset.k !== B.cut) { al.dataset.k = B.cut; [alFrom.textContent, alTo.textContent] = LOCKS[B.cut]; }
+    const t = B ? Math.abs((p - B.p0) / (B.p1 - B.p0) - .5) : 1;    // 0 at the middle of the beat, .5 at its edges
+    al.style.opacity = B ? Math.min(1, Math.max(0, (.5 - t) / .3)) : 0;
+  }
+  const alFrom = document.getElementById('alFrom'), alTo = document.getElementById('alTo');
+  let snap = false;                                              // after a jump: show the new place at once, no fly-through
+  let xing = 0;                                                  // crossing a cut: the time the card is fully up and cur may jump
+  function crossing(now) {
+    const X = BEATS.find(B => B.cut && (cur - B.ga - .5) * (target - B.ga - .5) < 0);   // cur and target on two sides of the swap
+    if (!X) { xing = 0; return false; }
+    if (!xing) {
+      const wait = reduce ? 0 : 160;
+      xing = now + wait; alHold = xing + 260; al.style.transition = `opacity ${wait}ms`; al.style.opacity = 1;
+      al.dataset.k = X.cut; [alFrom.textContent, alTo.textContent] = LOCKS[X.cut];
+      setTimeout(() => al.style.transition = '', wait + 520);
+    }
+    if (now < xing) return true;                                 // hold the old side until the card covers the view
+    cur = target; xing = 0; return false;
+  }
+  function goTo(id) {
+    const B = BEATS.find(B => B.id === id); if (!B) return;
+    scrollTo({ top: tour.offsetTop + (B.p0 + 2 / RUN) * (tour.offsetHeight - innerHeight), behavior: 'instant' });
+    snap = true;
+  }
+  function jump(id) {                                            // an in-page jump: through the airlock card, not a hard cut
+    const B = BEATS.find(B => B.id === id); if (!B) return;
+    const wait = reduce ? 0 : 200, names = { node: 'Node 1', lab: 'DESTINY · Lab', comms: 'HARMONY · Comms', rhythm: 'Module 01 · Rhythm & Recreation', cupola: 'Cupola' };
+    alHold = performance.now() + wait + 30; al.style.transition = 'opacity .2s'; al.style.opacity = 1; al.dataset.k = '';
+    [alFrom.textContent, alTo.textContent] = ['Station map', names[B.mod] || '']; alTo.nextElementSibling.textContent = 'Going to';
+    setTimeout(() => { goTo(id); setTimeout(() => { al.style.transition = ''; alTo.nextElementSibling.textContent = 'Next module'; }, 400); }, wait);
+  }
+  addEventListener('hashchange', () => jump(location.hash.slice(1)));
+  const map = document.getElementById('map'), mapA = [...map.querySelectorAll('a')];
+  map.hidden = !HAS_ST; map.inert = true;
+  map.addEventListener('click', e => { const a = e.target.closest('a'); if (a && a.hash === location.hash) { e.preventDefault(); jump(a.hash.slice(1)); } });   // same hash: no hashchange
+  let mapMod = '';
+  function stationMap(p) {
+    if (map.hidden) return;
+    const mo = p > .02 && !holding; if (mo !== map.classList.contains('on')) { map.classList.toggle('on', mo); map.inert = !mo; }
+    const B = BEATS.find(B => p >= B.p0 && p < B.p1), m = B ? B.mod : '';
+    if (m !== mapMod) { mapMod = m; for (const a of mapA) a.dataset.m === m ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); }
+  }
+  // click a hatch in Node 1: go to that module. The Lab's flight starts right here, so the scroll simply glides along it; the
+  // others start from the node's centre after an airlock card, so jump to their start (behind a quick card), then glide.
+  const DEST = { lab: 'cLab', comms: 'cMun', rhythm: 'c1' };
+  function travel(route) {
+    const R = BEATS.find(B => B.route === route), D = beat(DEST[route]); if (!R || !D) return;
+    const run = tour.offsetHeight - innerHeight, at = p => tour.offsetTop + p * run;
+    const glide = () => scrollTo({ top: at(D.p0 + 2 / RUN), behavior: reduce ? 'instant' : 'smooth' });
+    if (Math.abs(cur - R.ga) < .5 && Math.abs(target - R.ga) < .5) return glide();   // already in the node: just fly
+    const wait = reduce ? 0 : 200;
+    alHold = performance.now() + wait + 30; al.style.transition = 'opacity .2s'; al.style.opacity = 1; al.dataset.k = '';
+    [alFrom.textContent, alTo.textContent] = ['Node 1', { lab: 'DESTINY · Lab', comms: 'HARMONY · Comms', rhythm: 'Module 01 · Rhythm & Recreation' }[route]];
+    setTimeout(() => { scrollTo({ top: at(R.p0), behavior: 'instant' }); snap = true; requestAnimationFrame(glide); setTimeout(() => al.style.transition = '', 400); }, wait);
+  }
+  if (location.hash) requestAnimationFrame(() => goTo(location.hash.slice(1)));
+
   // ---------------- main loop ----------------
+  let last = 0;
   function tick(now) {
-    const p = progress();
+    const p = progress(), dt = Math.min(100, last ? now - last : 16.7); last = now;
     target = frameFor(p);
-    cur += (target - cur) * (reduce ? 1 : .18);
-    if (Math.abs(target - cur) < .002) cur = target;
+    if (snap) { cur = target; snap = false; lookEnd(true); }
+    if (!lk.active && !crossing(now)) {                                            // while the view is turned, the scroll waits at the stop
+      cur += (target - cur) * (reduce ? 1 : .18);
+      if (Math.abs(target - cur) < .002) cur = target;
+    }
     const f = nearest(Math.round(cur));
     if (f >= 0 && f !== shown) { draw(f); shown = f; }
     stepPan(); loading();
     document.getElementById('bar').style.width = (p * 100) + '%';
-    for (const [id, a, b] of CAPS) document.getElementById(id).classList.toggle('on', p >= a && p < b);
+    for (const [id, a, b] of CAPS) { const el = document.getElementById(id), o = p >= a && p < b; if (o !== el.classList.contains('on')) { el.classList.toggle('on', o); el.inert = !o; } }
     document.getElementById('hint').style.opacity = p > .02 ? 0 : 1;
-    placeHot(); music(p);
+    lookStep(dt); { const o = lookBtn.classList.contains('on') && p > .02; lookBtn.classList.toggle('on', o); lookBtn.inert = !o; if (lk.meta && lookBtn.hidden) lookBtn.hidden = false; }
+    placeHot(); holoStep(now); cardsStep(now); placeSpots(); music(p); airlock(p); stationMap(p);
     requestAnimationFrame(tick);
   }
 
@@ -552,7 +1390,7 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
     for (const T of TRACKS) { prepare(T); wire(T); }
   }
   snd.addEventListener('click', () => setSound(!soundOn));
-  if (/[?&]debug\b/.test(location.search)) window.__music = TRACKS;   // for testing: read state from the console
+  if (/[?&]debug\b/.test(location.search)) Object.assign(window, { __music: TRACKS, __lk: lk, __holo: holo, __HOLO: HOLO, __beats: BEATS, __M1: M1, __cd: cd, __cards: CARDS, __st: () => ({ cur, target, shown, pass: on.pass && on.pass.id }) });   // for testing: read state from the console
   document.addEventListener('visibilitychange', () => { if (document.hidden) for (const T of TRACKS) if (T.el && !T.el.paused) T.el.pause(); });
   function music(p) {
     for (const T of TRACKS) {
@@ -615,6 +1453,20 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
     'drums-grade2': [trinity('Grade 2', 'Distinction', 'October 2021')],
     'kdc-polyrhythm-19': [{ src: 'img/certs/kdc-polyrhythm-19.webp', cap: SCAN,
       alt: "Kunal's Drum Class certificate of participation: Keshav Madhusudanan took part in Polyrhythm '19, the students' concert, 10 March 2019" }],
+    'mun-2019': [{ src: 'img/certs/mun-2019-lebanon.webp', cap: 'TSS Intra-MUN, 12 November 2019: delegate of Lebanon, SOCHUM. ' + SCAN,
+      alt: 'The Somaiya School Model United Nations certificate of participation: Keshav Madhusudanan took part in TSS Intra-MUN 2019, 12 November 2019, as the delegate of Lebanon in the SOCHUM committee' }],
+    'mun-2023': [{ src: 'img/certs/mun-2023-special-mention.webp', cap: 'TSS Intra-MUN, 30 September 2023: Special Mention, AIPPM. ' + SCAN,
+      alt: 'The Somaiya School Model United Nations certificate of merit: Keshav Madhusudanan was awarded Special Mention in the AIPPM committee, TSS Intra-MUN 2023, 30 September 2023' },
+      { src: 'img/certs/mun-2023-inc.webp', cap: 'TSS Intra-MUN, 30 September 2023: delegate of Shashi Tharoor (INC), AIPPM. ' + SCAN,
+      alt: 'The Somaiya School Model United Nations certificate of participation: Keshav Madhusudanan took part in TSS Intra-MUN 2023 as the delegate of Shashi Tharoor (INC) in the AIPPM committee, 30 September 2023' }],
+    'mun-2026': [{ src: 'img/certs/mun-2026-ireland.webp', cap: 'Prudencia MUN, 5th edition, 4–5 July 2026: delegate of Ireland, DISEC. ' + SCAN,
+      alt: 'Prudencia MUN certificate of participation: Keshav Madhusudanan, delegate of Ireland in DISEC at the 5th edition of Prudencia MUN, 4 and 5 July 2026' }],
+    'mun-photos': ['Keshav in a navy suit, listening in committee, chin resting on his hand', 'Keshav listening in the DISEC committee, seated among other delegations\' placards',
+      'Keshav standing to speak in committee, wearing his delegate badge', 'Keshav on his feet in committee, looking down at his notes']
+      .map((d, k) => ({ src: `img/mun/mun-2026-${k + 1}.webp`, cap: `Prudencia MUN, July 2026. Other delegates' faces blurred.`, alt: `Prudencia MUN, July 2026: ${d}` }))
+      .concat(['Keshav in a grey kurta and black Nehru jacket, standing with papers beside a delegate\'s desk', 'Keshav speaking, papers in hand, while delegates sit at their desks',
+      'Keshav in a huddle of delegates, mid-discussion', 'Keshav standing at the back of the room with papers while delegates work at their desks']
+      .map((d, k) => ({ src: `img/mun/mun-2023-${k + 1}.webp`, cap: `TSS Intra-MUN, September 2023. Other delegates' faces blurred.`, alt: `TSS Intra-MUN, September 2023: ${d}` }))),
     sports: [sport(5, 'Inter-house tug of war', '1st', 'December 2023'), sport(7, 'Inter-house throwball', '1st', 'December 2023'),
       sport(6, 'Inter-house kho-kho', '2nd', 'December 2023'), sport(2, 'Inter-house throwball', '2nd', 'December 2022'),
       sport(4, '100 m', '2nd', 'December 2022'), sport(1, '200 m', '2nd', 'December 2022'), sport(3, 'Inter-house 4×100 m relay', '2nd', 'December 2022')],
@@ -624,7 +1476,8 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
   const lbPrev = document.getElementById('lbPrev'), lbNext = document.getElementById('lbNext'), lbCnt = document.getElementById('lbCnt'), lbN = document.getElementById('lbN');
   let from = null, anim = null, set = CERT.grade3, idx = 0;
   function sourceQuad(el) {
-    if (el === hot) { const r = stage.getBoundingClientRect(); return pageQuad(cur).map(panPoint).map(([x, y]) => [x + r.left, y + r.top]); }
+    if (el === hot) { const r = stage.getBoundingClientRect(); return pageQuad(cur - M1).map(lookMap).map(panPoint).map(([x, y]) => [x + r.left, y + r.top]); }
+    if (el.spotQ && el.spotQ()) { const r = stage.getBoundingClientRect(); return el.spotQ().map(panPoint).map(([x, y]) => [x + r.left, y + r.top]); }
     const r = (el.querySelector('img') || el).getBoundingClientRect();
     return [[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom]];
   }
@@ -639,8 +1492,10 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
     if (holding) return;
     from = el; set = CERT[key]; holding = true;
     const many = set.length > 1; lbPrev.hidden = lbNext.hidden = lbCnt.hidden = !many;
-    lb.setAttribute('aria-label', many ? 'Certificates' : 'Certificate');
-    await load(0);
+    const noun = key === 'mun-photos' ? 'photo' : 'certificate';
+    lb.setAttribute('aria-label', noun === 'photo' ? 'Photos' : many ? 'Certificates' : 'Certificate');
+    lbClose.setAttribute('aria-label', `Put the ${noun} back`); lbPrev.setAttribute('aria-label', `Previous ${noun}`); lbNext.setAttribute('aria-label', `Next ${noun}`);
+    await load(+(el.dataset.i || 0));
     const q = sourceQuad(el);
     lb.classList.add('open', 'flying'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; pick.classList.remove('on');
     const M = startMatrix(q); if (anim) anim.cancel();
@@ -651,7 +1506,7 @@ footer h2{font-size:28px;color:var(--ink);margin-bottom:6px}
   function closeLb() {
     if (!holding) return;
     hold.style.setProperty('--rx', '0deg'); hold.style.setProperty('--ry', '0deg'); hold.style.setProperty('--sheen', 0);
-    const back = from === hot ? (lapQuad(cur).vis === 5 ? hot : certBtn) : from;   // fly back to where it came from
+    const back = from === hot ? (lapQuad(cur - M1).vis === 5 && !lk.active ? hot : certBtn) : from;   // fly back to where it came from
     const M = startMatrix(sourceQuad(back)); lb.classList.add('flying'); if (anim) anim.cancel();
     anim = img.animate([{ transform: 'none' }, { transform: 'translate(0,-3%) rotateX(14deg) scale(.96)', offset: .4 }, { transform: M, filter: 'brightness(1.15)' }],
       { duration: reduce ? 1 : 650, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });

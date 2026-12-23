@@ -1,0 +1,10 @@
+# Per-frame WebP folders: build_layers.py writes them here and make_bundles.py packs them into the .bin bundles beside them.
+# Only the bundles ship (the folders are hundreds of MB). Rebuild them from layers/ when needed.
+frames/*/cabin_day/
+frames/*/cabin_night/
+frames/*/holo_matte/
+frames/*/earth/*/
+frames/*/st/cabin_day/
+frames/*/st/cabin_night/
+frames/*/st/earth/*/
+.DS_Store
